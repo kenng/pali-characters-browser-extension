@@ -1,6 +1,6 @@
 {
   "name": "pali-input-browser-extension",
-  "version": "2.0.13",
+  "version": "2.0.14",
   "displayName": "Pāli Characters Inputs",
   "description": "Browser extension to input Pāli characters easily",
   "scripts": {
@@ -13,6 +13,7 @@
     "build": "cross-env NODE_ENV=production run-s clear build:web build:prepare build:js build:background",
     "build:prepare": "esno scripts/prepare.ts",
     "build:web": "vite build",
+    "build:pages": "cross-env NODE_ENV=production vite build --config vite.config.pages.ts",
     "build:js": "vite build --config vite.config.content.ts",
     "build:background": "vite build --config vite.config.background.ts",
     "pack": "cross-env NODE_ENV=production run-p pack:*",

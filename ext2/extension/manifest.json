@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_name__",
+  "version": "2.0.13",
+  "default_locale": "en",
+  "description": "__MSG_description__",
+  "action": {
+    "default_icon": "assets/icons/favicon-128x128.png",
+    "default_popup": "dist/popup/index.html"
+  },
+  "options_ui": {
+    "page": "dist/editor/index.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "dist/background/index.mjs",
+    "type": "module"
+  },
+  "icons": {
+    "16": "assets/icons/favicon-16x16.png",
+    "48": "assets/icons/favicon-48x48.png",
+    "128": "assets/icons/favicon-128x128.png"
+  },
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "content_scripts": [
+    {
+      "all_frames": true,
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "dist/contentScripts/index.global.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "dist/contentScripts/style.css",
+        "assets/*"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

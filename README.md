@@ -121,7 +121,19 @@ pnpm build
 
 And then pack files under `extension`, you can upload `extension.crx` or `extension.xpi` to appropriate extension store.
 
+## Zen Editor (web)
+
+Use the Zen writing page in a normal browser (no extension required):
+
+**[https://kenng.github.io/pali-characters-browser-extension/](https://kenng.github.io/pali-characters-browser-extension/)**
+
+Deployed from `master` via GitHub Actions (`.github/workflows/deploy-pages.yml`). Local build: `pnpm run build:pages` → `dist-pages/`.
+
 ## Changelog
+
+### 2.0.14 — 2026-12-13
+
+- Host the Zen Editor on GitHub Pages (`pnpm build:pages`, Actions deploy workflow)
 
 ### 2.0.13 — 2026-09-12
 
