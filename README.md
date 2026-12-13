@@ -127,11 +127,11 @@ Use the Zen writing page in a normal browser (no extension required):
 
 **[https://kenng.github.io/pali-characters-browser-extension/](https://kenng.github.io/pali-characters-browser-extension/)**
 
-CI pushes the built site to the **`gh-pages`** branch (`.github/workflows/deploy-pages.yml`).
+CI builds `dist-pages/` and deploys via GitHub Actions (`.github/workflows/deploy-pages.yml`).
 
-**GitHub Pages settings** (one-time): **Settings → Pages → Build and deployment → Source:** Deploy from a branch → Branch **`gh-pages`** / **`/(root)`**. Do **not** use the Jekyll “build from `master` README” option — that shows the repo readme, not the editor.
+**GitHub Pages settings** (one-time): **Settings → Pages → Build and deployment → Source:** **GitHub Actions** (not “Jekyll” / README on `master`, and not the generic workflow that uploads the whole repo).
 
-After `master` is pushed (or run the workflow manually under Actions), wait a minute and open the link above. Local build: `pnpm run build:pages` → `dist-pages/`.
+After `master` is pushed (or run **Deploy GitHub Pages (Zen Editor)** under Actions), wait a minute and reload the link above. Local build: `pnpm run build:pages` → `dist-pages/`.
 
 ## Changelog
 
