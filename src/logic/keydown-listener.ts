@@ -1,9 +1,16 @@
 import { armOsInsertSuppress, installOsInsertSuppress } from './os-insert-suppress'
 import { onItransKeyDown, resetItransBuffer } from './itrans'
 import { onKeyDown } from './pali-keyboard'
-import { getText, replaceBeforeCaret, setCaret, setText } from './text-helper'
+import {
+  getText,
+  insertIntoContentEditable,
+  isContentEditableInsert,
+  isFormElem,
+  replaceBeforeCaret,
+  setCaret,
+  setText,
+} from './text-helper'
 
-let allInputElems: any[] = []
 let osSuppressInstalled = false
 let itransEnabled = true
 
@@ -17,32 +24,24 @@ export function isItransEnabled(): boolean {
   return itransEnabled
 }
 
-function getInputElements(doc: Document) {
-  const arr = [
-    doc.getElementsByTagName('textarea'),
-    doc.getElementsByTagName('input'),
-    doc.querySelectorAll('[contenteditable]'),
-  ]
-
-  allInputElems = allInputElems.concat(arr)
-
-  return arr
-}
-
 export function insertCharToActive(char: string, backspace = 0) {
   const elem = document.activeElement
-  if (!elem) return
-
-  const out = backspace > 0
-    ? replaceBeforeCaret(elem, backspace, char)
-    : getText(elem, char)
-  if (out.pos > -1) {
-    setText(elem, out.output)
-    setCaret(elem, out.pos + char.length)
-    elem.dispatchEvent(
-      new Event('input', { bubbles: true }),
-    )
+  if (elem && isFormElem(elem)) {
+    const out = backspace > 0
+      ? replaceBeforeCaret(elem, backspace, char)
+      : getText(elem, char)
+    if (out.pos > -1) {
+      setText(elem, out.output)
+      setCaret(elem, out.pos + char.length)
+      elem.dispatchEvent(
+        new Event('input', { bubbles: true }),
+      )
+    }
+    return
   }
+
+  if (isContentEditableInsert())
+    insertIntoContentEditable(char, backspace)
 }
 
 function keyDownHandler(ev: Event) {
@@ -73,19 +72,6 @@ function keyDownHandler(ev: Event) {
   }
 }
 
-export function listenOnInputElem(inputArray: Array<any>) {
-  for (const elems of inputArray) {
-    for (let i = 0; i < elems.length; i++) {
-      elems[i].removeEventListener('keydown', keyDownHandler, { capture: true })
-      elems[i].addEventListener(
-        'keydown',
-        keyDownHandler,
-        { capture: true },
-      )
-    }
-  }
-}
-
 function docAddKeydownListener() {
   document.removeEventListener(
     'keydown',
@@ -107,17 +93,9 @@ export default function initPaliInput() {
       installOsInsertSuppress(document)
       osSuppressInstalled = true
     }
+    // One document-level listener only. Binding the same handler on each
+    // field would run ITRANS twice, so a single "i" would commit as "ii" → ī.
     docAddKeydownListener()
-    const inputArray = getInputElements(document)
-    listenOnInputElem(inputArray)
-    const iframes = document.getElementsByTagName('iframe')
-    for (let idx = 0; idx < iframes.length; idx++) {
-      const theIframeWin = iframes[idx].contentWindow
-      if (theIframeWin != null) {
-        const inputArray = getInputElements(theIframeWin.document)
-        listenOnInputElem(inputArray)
-      }
-    }
   }
   else {
     window.addEventListener('load', () => {

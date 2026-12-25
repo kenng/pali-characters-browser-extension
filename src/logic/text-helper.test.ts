@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { cursor_position, getText, replaceBeforeCaret, setCaret, setText } from './text-helper'
+import {
+  cursor_position,
+  getText,
+  insertIntoContentEditable,
+  replaceBeforeCaret,
+  selectionEditingHost,
+  setCaret,
+  setText,
+} from './text-helper'
 
 describe('text-helper', () => {
   describe('cursor_position', () => {
@@ -100,6 +108,45 @@ describe('text-helper', () => {
         pos: 6,
         output: 'buddhaṃ',
       })
+    })
+  })
+
+  describe('insertIntoContentEditable', () => {
+    it('uses the innermost contenteditable host around the caret', () => {
+      const outer = document.createElement('div')
+      outer.contentEditable = 'true'
+      const leaf = document.createElement('div')
+      leaf.contentEditable = 'true'
+      leaf.textContent = 'sa'
+      outer.appendChild(leaf)
+      document.body.appendChild(outer)
+
+      const range = document.createRange()
+      range.setStart(leaf.firstChild as Text, 2)
+      range.collapse(true)
+      const sel = window.getSelection()
+      sel?.removeAllRanges()
+      sel?.addRange(range)
+
+      expect(selectionEditingHost()).toBe(leaf)
+    })
+
+    it('replaces the pending ITRANS prefix at the caret', () => {
+      const leaf = document.createElement('div')
+      leaf.contentEditable = 'true'
+      leaf.textContent = 'xxx.'
+      document.body.appendChild(leaf)
+      leaf.focus()
+
+      const range = document.createRange()
+      range.setStart(leaf.firstChild as Text, 4)
+      range.collapse(true)
+      const sel = window.getSelection()
+      sel?.removeAllRanges()
+      sel?.addRange(range)
+
+      expect(insertIntoContentEditable('ṭ', 1)).toBe(true)
+      expect(leaf.textContent).toBe('xxxṭ')
     })
   })
 })

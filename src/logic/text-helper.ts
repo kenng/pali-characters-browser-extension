@@ -17,15 +17,48 @@ export function cursor_position(element: Element) {
   return position
 }
 
-function isFormElem(elem: Element): boolean {
+export function isFormElem(elem: Element): boolean {
   if (elem.tagName === 'TEXTAREA' || elem.tagName === 'INPUT')
     return true
 
   return false
 }
 
+function isEditingHost(elem: Element): boolean {
+  if (!(elem instanceof HTMLElement))
+    return false
+  return elem.contentEditable === 'true' || elem.contentEditable === 'plaintext-only'
+}
+
+/** Innermost contenteditable host that contains the caret, if any. */
+export function selectionEditingHost(): HTMLElement | null {
+  const sel = window.getSelection()
+  const node = sel?.anchorNode
+  if (!node)
+    return null
+
+  let el: Element | null = node.nodeType === Node.ELEMENT_NODE
+    ? node as Element
+    : node.parentElement
+
+  while (el) {
+    if (isEditingHost(el))
+      return el
+    el = el.parentElement
+  }
+  return null
+}
+
+export function isContentEditableInsert(): boolean {
+  if (selectionEditingHost())
+    return true
+  const active = document.activeElement
+  return !!(active instanceof HTMLElement && active.isContentEditable && !isFormElem(active))
+}
+
 function getElemText(elem: Element): string {
-  if (isFormElem(elem)) return (elem as HTMLTextAreaElement).value
+  if (isFormElem(elem))
+    return (elem as HTMLTextAreaElement).value
 
   return getTextNode(elem)?.textContent || ''
 }
@@ -84,4 +117,111 @@ export function setCaret(elem: Element, pos: number) {
   const sel = window.getSelection()
   const textNode = getTextNode(elem)
   if (textNode) sel?.collapse(textNode, pos)
+}
+
+function nodeLength(node: Node): number {
+  if (node.nodeType === Node.TEXT_NODE)
+    return node.textContent?.length ?? 0
+  return node.childNodes.length
+}
+
+function previousNode(node: Node, root: Node): Node | null {
+  if (node === root)
+    return null
+  if (node.previousSibling) {
+    let current: Node = node.previousSibling
+    while (current.lastChild)
+      current = current.lastChild
+    return current
+  }
+  return node.parentNode
+}
+
+function stepBack(node: Node, offset: number, root: Node): { node: Node; offset: number } | null {
+  if (node.nodeType === Node.TEXT_NODE && offset > 0)
+    return { node, offset: offset - 1 }
+
+  if (node.nodeType !== Node.TEXT_NODE && offset > 0) {
+    let current: Node | null = node.childNodes[offset - 1] ?? null
+    if (!current)
+      return null
+    while (current.lastChild)
+      current = current.lastChild
+    return { node: current, offset: nodeLength(current) }
+  }
+
+  const prev = previousNode(node, root)
+  if (!prev)
+    return null
+  return { node: prev, offset: nodeLength(prev) }
+}
+
+function selectCharsBeforeCaret(sel: Selection, count: number) {
+  if (count <= 0 || sel.rangeCount === 0)
+    return
+
+  const withModify = sel as Selection & {
+    modify?: (alter: string, direction: string, granularity: string) => void
+  }
+  if (typeof withModify.modify === 'function') {
+    for (let i = 0; i < count; i++)
+      withModify.modify('extend', 'backward', 'character')
+    return
+  }
+
+  const range = sel.getRangeAt(0)
+  const host = selectionEditingHost() ?? range.startContainer
+  let node: Node = range.startContainer
+  let offset = range.startOffset
+  for (let i = 0; i < count; i++) {
+    const next = stepBack(node, offset, host)
+    if (!next)
+      break
+    node = next.node
+    offset = next.offset
+  }
+
+  const nextRange = document.createRange()
+  nextRange.setStart(node, offset)
+  nextRange.setEnd(range.startContainer, range.startOffset)
+  sel.removeAllRanges()
+  sel.addRange(nextRange)
+}
+
+/**
+ * Insert into the focused contenteditable without rewriting innerHTML.
+ * Nested editors such as Notion keep focus on an outer host; mutating that
+ * host selects or clears the whole line.
+ */
+export function insertIntoContentEditable(char: string, backspace = 0): boolean {
+  const sel = window.getSelection()
+  if (!sel || sel.rangeCount === 0)
+    return false
+
+  if (!sel.isCollapsed)
+    sel.collapseToEnd()
+
+  if (backspace > 0)
+    selectCharsBeforeCaret(sel, backspace)
+
+  if (typeof document.execCommand === 'function' && document.execCommand('insertText', false, char))
+    return true
+
+  const range = sel.getRangeAt(0)
+  range.deleteContents()
+  const textNode = document.createTextNode(char)
+  range.insertNode(textNode)
+  range.setStartAfter(textNode)
+  range.collapse(true)
+  sel.removeAllRanges()
+  sel.addRange(range)
+
+  const host = selectionEditingHost() ?? document.activeElement
+  host?.dispatchEvent(new InputEvent('input', {
+    bubbles: true,
+    cancelable: true,
+    inputType: 'insertText',
+    data: char,
+  }))
+  return true
 }

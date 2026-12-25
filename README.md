@@ -135,6 +135,18 @@ After `master` is pushed (or run **Deploy GitHub Pages (Zen Editor)** under Acti
 
 ## Changelog
 
+### 2.0.17 — 2026-12-25
+
+- Fix ITRANS treating a single `i` as `ii`, so typing `hi` no longer becomes `ī`
+
+### 2.0.16 — 2026-12-25
+
+- Skip cross-origin iframes during init so pages such as Notion no longer throw a SecurityError
+
+### 2.0.15 — 2026-12-25
+
+- Fix ITRANS in nested editors such as Notion: completing `.t` no longer selects or clears the line
+
 ### 2.0.14 — 2026-12-13
 
 - Host the Zen Editor on GitHub Pages (`pnpm build:pages`, Actions deploy workflow)
