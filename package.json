@@ -27,7 +27,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "zip-build": "pnpm run build && pnpm run zip",
-    "zip": "rm -f extension.zip && (cd extension && zip -r ../extension.zip .)"
+    "zip": "rm -f extension.zip && (cd extension && zip -r ../extension.zip .)",
+    "publish:chrome": "esno scripts/publish-chrome.ts",
+    "cws:auth": "esno scripts/cws-auth.ts"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^0.8.0",

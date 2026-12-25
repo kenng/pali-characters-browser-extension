@@ -51,6 +51,7 @@ Path alias: `~/` → `src/`. Prefer `import … from '~/logic/…'`.
 - Log with `pali-ext:` prefix when debugging extension runtime
 - i18n strings: `extension/_locales/{en,zh_CN}/messages.json`; manifest uses `__MSG_*__`
 - **When adding or modifying a user-facing feature**: bump `version` in `package.json` (semver; patch for fixes/small changes, minor for new features) and add a dated entry under the Changelog section in `README.md`. Manifest version is derived from `package.json` — do not edit `extension/manifest.json` by hand.
+- **Chrome Web Store publish order**: update `docs/product-details.md` and `docs/product-details-zh_CN.md` first, ask the user to paste them into the Developer Dashboard Store listing, and wait for confirmation. Only then upload/submit with `bun run publish:chrome`. The API cannot change product details.
 
 ## Testing
 

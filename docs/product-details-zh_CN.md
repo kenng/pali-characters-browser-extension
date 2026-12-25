@@ -61,3 +61,15 @@ uu → ū
 
 • GitHub：https://github.com/kenng/pali-characters-browser-extension
 • 许可证：MIT
+
+**更新日志**
+
+2.0.14–2.0.17 — 2026-12-25
+• 修复 ITRANS 将单个 i 识别为 ii 的问题，输入 hi 不会再变成 ī
+• 初始化时跳过跨域 iframe，避免 Notion 等页面出现 SecurityError
+• 修复 Notion 等嵌套编辑器中的 ITRANS：完成 .t 后不会再选中或清空当前行
+• 禅定编辑器也可在网页使用：https://kenng.github.io/pali-characters-browser-extension/
+
+2.0.6–2.0.13 — 2026-09-12
+• 禅定编辑器：栏宽、字体大小、多页签，以及可开关的字符工具栏
+• 扩展更名为 Pali (Pāḷi) Easy Keyboard，并更新商店图标

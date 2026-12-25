@@ -13,6 +13,7 @@ dist-pages
 dist-ssr
 extension/manifest.json
 node_modules
+.env
 src/auto-imports.d.ts
 src/components.d.ts
 

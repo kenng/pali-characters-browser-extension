@@ -1,0 +1,14 @@
+---
+description: Chrome Web Store publish order — listing copy first, then manual dashboard update, then API publish
+alwaysApply: true
+---
+
+# Chrome Web Store publish order
+
+When publishing or updating the Chrome Web Store listing:
+
+1. Update `docs/product-details.md` and `docs/product-details-zh_CN.md` first, including the changelog for the version being released.
+2. Ask the user to paste those product details into the Chrome Web Store Developer Dashboard (Store listing, English and 中文). Wait for them to confirm the dashboard is updated.
+3. Only after that confirmation, upload the package and submit for review (`bun run publish:chrome`).
+
+Do not call the publish API before the user confirms the store listing is updated. The Chrome Web Store API cannot change product details.
