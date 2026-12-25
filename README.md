@@ -135,6 +135,10 @@ After `master` is pushed (or run **Deploy GitHub Pages (Zen Editor)** under Acti
 
 ## Changelog
 
+### 2.0.18 — 2026-12-26
+
+- Add SEO meta, Open Graph, and a crawlable fallback to the web Zen Editor
+
 ### 2.0.17 — 2026-12-25
 
 - Fix ITRANS treating a single `i` as `ii`, so typing `hi` no longer becomes `ī`

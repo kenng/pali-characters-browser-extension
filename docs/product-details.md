@@ -66,7 +66,6 @@ CHANGELOG
 
 2.0.14–2.0.17 — 2026-12-25
 • Fix ITRANS treating a single i as ii, so typing hi no longer becomes ī
-• Skip cross-origin iframes so pages such as Notion no longer throw a SecurityError
 • Fix ITRANS in nested editors such as Notion: completing .t no longer selects or clears the line
 • Zen Editor is also available on the web: https://kenng.github.io/pali-characters-browser-extension/
 

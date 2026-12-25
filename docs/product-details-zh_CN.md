@@ -66,7 +66,6 @@ uu → ū
 
 2.0.14–2.0.17 — 2026-12-25
 • 修复 ITRANS 将单个 i 识别为 ii 的问题，输入 hi 不会再变成 ī
-• 初始化时跳过跨域 iframe，避免 Notion 等页面出现 SecurityError
 • 修复 Notion 等嵌套编辑器中的 ITRANS：完成 .t 后不会再选中或清空当前行
 • 禅定编辑器也可在网页使用：https://kenng.github.io/pali-characters-browser-extension/
 
