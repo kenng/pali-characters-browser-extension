@@ -135,6 +135,10 @@ After `master` is pushed (or run **Deploy GitHub Pages (Zen Editor)** under Acti
 
 ## Changelog
 
+### 2.0.19 — 2026-12-26
+
+- Use both **Pali** and **Pāḷi** in the web Zen Editor title, description, and crawlable fallback so searches for either spelling can find the page
+
 ### 2.0.18 — 2026-12-26
 
 - Add SEO meta, Open Graph, and a crawlable fallback to the web Zen Editor
