@@ -137,6 +137,10 @@ After `master` is pushed (or run **Deploy GitHub Pages (Zen Editor)** under Acti
 
 ## Changelog
 
+### 2.0.22 — 2026-12-26
+
+- Zen Editor: on mobile, hide the character-toolbar lamp, keep the Pāli Zen title, and leave only the toolbar sticky so the title and page tabs scroll away
+
 ### 2.0.21 — 2026-12-26
 
 - Zen Editor: keep a visible Copy button on mobile so page content can be copied without selecting the text

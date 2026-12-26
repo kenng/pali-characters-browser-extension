@@ -1,20 +1,37 @@
 <template>
   <div
-    class="min-h-screen flex flex-col bg-[#FAF9F6] text-[#2D3436] font-sans transition-colors duration-500 overflow-x-hidden"
+    class="min-h-screen flex flex-col bg-[#FAF9F6] text-[#2D3436] font-sans transition-colors duration-500 overflow-x-clip"
   >
+    <!-- Mobile brand scrolls away; only the toolbar stays sticky -->
+    <div class="md:hidden px-3 pt-3 pb-1 flex items-center gap-3">
+      <div
+        class="w-9 h-9 bg-[#E49B0F] rounded-xl flex items-center justify-center text-white font-serif italic text-lg shadow-lg shadow-[#E49B0F]/20 shrink-0"
+      >
+        ā
+      </div>
+      <div>
+        <h1 class="text-sm font-bold tracking-tight text-gray-900 leading-none">
+          Pāli Zen
+        </h1>
+        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em] mt-1">
+          Focused Writing
+        </p>
+      </div>
+    </div>
+
     <!-- Sophisticated Header -->
     <nav
       ref="headerRef"
-      class="fixed top-0 left-0 right-0 z-40 px-3 py-3 md:px-6 md:py-4 flex flex-wrap lg:flex-nowrap items-center gap-y-2 transition-all duration-500"
+      class="sticky md:fixed top-0 left-0 right-0 z-40 px-3 py-3 md:px-6 md:py-4 flex flex-wrap lg:flex-nowrap items-center gap-y-2 transition-all duration-500"
       :class="[isScrolled ? 'bg-[#FAF9F6] shadow-sm border-b border-gray-100' : 'bg-[#FAF9F6]']"
     >
-      <div class="flex items-center gap-3 group cursor-default min-w-0">
+      <div class="hidden md:flex items-center gap-3 group cursor-default min-w-0">
         <div
           class="w-9 h-9 bg-[#E49B0F] rounded-xl flex items-center justify-center text-white font-serif italic text-lg shadow-lg shadow-[#E49B0F]/20 group-hover:rotate-12 transition-transform duration-500 shrink-0"
         >
           ā
         </div>
-        <div class="zen-brand-text">
+        <div>
           <h1 class="text-sm font-bold tracking-tight text-gray-900 leading-none">
             Pāli Zen
           </h1>
@@ -103,7 +120,7 @@
             <carbon-pin class="text-xl" :class="{ 'rotate-45': isPinned }" />
           </button>
           <button
-            class="p-2 rounded-full transition-all text-gray-400 hover:text-[#E49B0F] shrink-0"
+            class="hidden md:flex p-2 rounded-full transition-all text-gray-400 hover:text-[#E49B0F] shrink-0"
             :class="{ 'text-[#E49B0F]': showCharToolbar }"
             title="Toggle character toolbar"
             aria-label="Toggle character toolbar"
@@ -135,9 +152,9 @@
 
     <!-- Page tabs -->
     <div
-      class="fixed left-0 right-0 z-30 px-3 md:px-6 pt-1 pb-2 transition-all duration-500"
+      class="relative md:fixed left-0 right-0 z-30 px-3 md:px-6 pt-1 pb-2 transition-all duration-500"
       :class="[isScrolled ? 'bg-[#FAF9F6] border-b border-gray-100' : 'bg-[#FAF9F6]', isPinned ? 'md:pr-[332px]' : '']"
-      :style="{ top: `${headerHeight}px` }"
+      :style="isMobileView ? undefined : { top: `${headerHeight}px` }"
     >
       <div class="flex items-center gap-2 w-full">
         <div
@@ -204,7 +221,7 @@
       <main
         class="flex-1 flex flex-col items-center pb-20 px-4 md:px-6 transition-all duration-500 ease-in-out w-full mx-auto"
         :class="[isPinned ? 'md:mr-[320px]' : '']"
-        :style="{ paddingTop: `${headerHeight + 48}px`, ...(isPinned ? {} : { maxWidth: `${mainMaxWidth}px` }) }"
+        :style="{ paddingTop: isMobileView ? '16px' : `${headerHeight + 48}px`, ...(isPinned ? {} : { maxWidth: `${mainMaxWidth}px` }) }"
       >
         <!-- Premium Character Toolbar -->
         <div
@@ -475,6 +492,7 @@ const showCharToolbar = ref(true)
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 const headerRef = ref<HTMLElement | null>(null)
 const headerHeight = ref(typeof window !== 'undefined' && window.innerWidth < 1024 ? 126 : 80)
+const isMobileView = ref(typeof window !== 'undefined' && window.innerWidth < 768)
 const showHelp = ref(false)
 const showToast = ref(false)
 const toastMessage = ref('Copied to clipboard')
@@ -750,6 +768,10 @@ function syncHeaderHeight() {
     headerHeight.value = height
 }
 
+function syncMobileView() {
+  isMobileView.value = window.innerWidth < 768
+}
+
 let headerObserver: ResizeObserver | undefined
 
 function syncTextareaHeight() {
@@ -906,6 +928,8 @@ onMounted(async() => {
   window.addEventListener('scroll', handleScroll)
   window.addEventListener('resize', syncTextareaHeight)
   window.addEventListener('resize', syncHeaderHeight)
+  window.addEventListener('resize', syncMobileView)
+  syncMobileView()
   if (headerRef.value && typeof ResizeObserver !== 'undefined') {
     headerObserver = new ResizeObserver(syncHeaderHeight)
     headerObserver.observe(headerRef.value)
@@ -916,6 +940,7 @@ onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
   window.removeEventListener('resize', syncTextareaHeight)
   window.removeEventListener('resize', syncHeaderHeight)
+  window.removeEventListener('resize', syncMobileView)
   headerObserver?.disconnect()
   if (draftReady.value && saveDraftEnabled.value) {
     getZenLocalStorage().then(storage =>
@@ -1162,12 +1187,6 @@ textarea::-moz-selection,
   color: white;
   transform: scale(1.15) rotate(90deg);
   border-color: #E49B0F;
-}
-
-@media (max-width: 379px) {
-  .zen-brand-text {
-    display: none;
-  }
 }
 
 @media (max-width: 768px) {
