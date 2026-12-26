@@ -139,6 +139,10 @@ After `master` is pushed (or run **Deploy GitHub Pages (Zen Editor)** under Acti
 
 ### 2.0.21 — 2026-12-26
 
+- Zen Editor: keep a visible Copy button on mobile so page content can be copied without selecting the text
+- Zen Editor: make the top menu more opaque, align Copy with the other toolbar buttons, and move Clear to the end of the page tabs
+- Zen Editor: hide Save draft, full screen, and pin helper on mobile
+- Zen Editor: show the ITRANS label on mobile
 - Use `icon-192.png` as the Apple home-screen icon for the web Zen Editor
 
 ### 2.0.20 — 2026-12-26

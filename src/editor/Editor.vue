@@ -4,16 +4,17 @@
   >
     <!-- Sophisticated Header -->
     <nav
-      class="fixed top-0 left-0 right-0 z-40 px-6 py-4 flex items-center justify-between transition-all duration-500"
-      :class="[isScrolled ? 'bg-white/80 backdrop-blur-md shadow-sm border-b border-gray-100' : 'bg-transparent']"
+      ref="headerRef"
+      class="fixed top-0 left-0 right-0 z-40 px-3 py-3 md:px-6 md:py-4 flex flex-wrap lg:flex-nowrap items-center gap-y-2 transition-all duration-500"
+      :class="[isScrolled ? 'bg-[#FAF9F6] shadow-sm border-b border-gray-100' : 'bg-[#FAF9F6]']"
     >
-      <div class="flex items-center gap-3 group cursor-default">
+      <div class="flex items-center gap-3 group cursor-default min-w-0">
         <div
-          class="w-9 h-9 bg-[#E49B0F] rounded-xl flex items-center justify-center text-white font-serif italic text-lg shadow-lg shadow-[#E49B0F]/20 group-hover:rotate-12 transition-transform duration-500"
+          class="w-9 h-9 bg-[#E49B0F] rounded-xl flex items-center justify-center text-white font-serif italic text-lg shadow-lg shadow-[#E49B0F]/20 group-hover:rotate-12 transition-transform duration-500 shrink-0"
         >
           ā
         </div>
-        <div>
+        <div class="zen-brand-text">
           <h1 class="text-sm font-bold tracking-tight text-gray-900 leading-none">
             Pāli Zen
           </h1>
@@ -23,168 +24,177 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 md:gap-4">
-        <div
-          class="flex items-center gap-1 mr-1"
-          title="Editor font size"
-        >
-          <button
-            class="w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-[#E49B0F] transition-all disabled:opacity-30 disabled:pointer-events-none"
-            :disabled="fontSize <= FONT_SIZE_MIN"
-            aria-label="Decrease font size"
-            @click="adjustFontSize(-2)"
+      <div class="flex items-center gap-1 md:gap-2 w-full lg:w-auto lg:ml-auto min-w-0">
+        <div class="flex items-center gap-1 md:gap-4 flex-1 lg:flex-none min-w-0 overflow-x-auto custom-scrollbar pb-0.5">
+          <div
+            class="flex items-center gap-1 mr-1 shrink-0"
+            title="Editor font size"
           >
-            <span class="text-sm font-bold leading-none">−</span>
+            <button
+              class="w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-[#E49B0F] transition-all disabled:opacity-30 disabled:pointer-events-none"
+              :disabled="fontSize <= FONT_SIZE_MIN"
+              aria-label="Decrease font size"
+              @click="adjustFontSize(-2)"
+            >
+              <span class="text-sm font-bold leading-none">−</span>
+            </button>
+            <span class="text-[10px] font-bold text-gray-500 tabular-nums min-w-[2.25rem] text-center">{{ fontSize }}px</span>
+            <button
+              class="w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-[#E49B0F] transition-all disabled:opacity-30 disabled:pointer-events-none"
+              :disabled="fontSize >= FONT_SIZE_MAX"
+              aria-label="Increase font size"
+              @click="adjustFontSize(2)"
+            >
+              <span class="text-sm font-bold leading-none">+</span>
+            </button>
+          </div>
+          <div
+            class="hidden md:flex items-center gap-2 mr-1 shrink-0"
+            title="Save editor text to local storage and restore it next time"
+          >
+            <span class="text-[9px] font-bold uppercase tracking-tighter text-gray-400 hidden sm:inline">Save draft</span>
+            <button
+              class="w-8 h-4 rounded-full transition-colors relative"
+              :class="saveDraftEnabled ? 'bg-[#E49B0F]' : 'bg-gray-200'"
+              :aria-pressed="saveDraftEnabled"
+              aria-label="Toggle save draft"
+              @click="saveDraftEnabled = !saveDraftEnabled"
+            >
+              <div
+                class="absolute top-0.5 left-0.5 w-3 h-3 bg-white rounded-full shadow-sm transform transition-transform"
+                :class="{ 'translate-x-4': saveDraftEnabled }"
+              ></div>
+            </button>
+          </div>
+          <div
+            class="flex items-center gap-2 mr-1 shrink-0"
+            title="ITRANS in this editor only (does not change the extension-wide setting)"
+          >
+            <span class="text-[9px] font-bold uppercase tracking-tighter text-gray-400">ITRANS</span>
+            <button
+              class="w-8 h-4 rounded-full transition-colors relative"
+              :class="isItransEnabled ? 'bg-[#E49B0F]' : 'bg-gray-200'"
+              :aria-pressed="isItransEnabled"
+              aria-label="Toggle ITRANS in this editor"
+              @click="toggleItrans"
+            >
+              <div
+                class="absolute top-0.5 left-0.5 w-3 h-3 bg-white rounded-full shadow-sm transform transition-transform"
+                :class="{ 'translate-x-4': isItransEnabled }"
+              ></div>
+            </button>
+          </div>
+          <button
+            class="hidden md:flex p-2 rounded-full transition-all text-gray-400 hover:text-[#E49B0F] shrink-0"
+            :class="{ 'text-[#E49B0F]': isFullscreen }"
+            title="Toggle Full Screen"
+            aria-label="Toggle Full Screen"
+            @click="toggleFullscreen"
+          >
+            <carbon-minimize v-if="isFullscreen" class="text-xl" />
+            <carbon-maximize v-else class="text-xl" />
           </button>
-          <span class="text-[10px] font-bold text-gray-500 tabular-nums min-w-[2.25rem] text-center">{{ fontSize }}px</span>
           <button
-            class="w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-[#E49B0F] transition-all disabled:opacity-30 disabled:pointer-events-none"
-            :disabled="fontSize >= FONT_SIZE_MAX"
-            aria-label="Increase font size"
-            @click="adjustFontSize(2)"
+            class="hidden md:flex p-2 rounded-full transition-all text-gray-400 hover:text-[#E49B0F] shrink-0"
+            :class="{ 'text-[#E49B0F]': isPinned }"
+            title="Pin Helper to Sidebar"
+            @click="isPinned = !isPinned"
           >
-            <span class="text-sm font-bold leading-none">+</span>
+            <carbon-pin class="text-xl" :class="{ 'rotate-45': isPinned }" />
+          </button>
+          <button
+            class="p-2 rounded-full transition-all text-gray-400 hover:text-[#E49B0F] shrink-0"
+            :class="{ 'text-[#E49B0F]': showCharToolbar }"
+            title="Toggle character toolbar"
+            aria-label="Toggle character toolbar"
+            :aria-pressed="showCharToolbar"
+            @click="showCharToolbar = !showCharToolbar"
+          >
+            <carbon-idea class="text-xl" />
+          </button>
+          <button
+            class="p-2 rounded-full transition-all text-gray-400 hover:text-[#E49B0F] shrink-0"
+            title="Keyboard Shortcuts"
+            aria-label="Keyboard Shortcuts"
+            @click="showHelp = !showHelp"
+          >
+            <carbon-keyboard class="text-xl" />
           </button>
         </div>
-        <div
-          class="flex items-center gap-2 mr-1"
-          title="Save editor text to local storage and restore it next time"
-        >
-          <span class="text-[9px] font-bold uppercase tracking-tighter text-gray-400">Save draft</span>
-          <button
-            class="w-8 h-4 rounded-full transition-colors relative"
-            :class="saveDraftEnabled ? 'bg-[#E49B0F]' : 'bg-gray-200'"
-            :aria-pressed="saveDraftEnabled"
-            aria-label="Toggle save draft"
-            @click="saveDraftEnabled = !saveDraftEnabled"
-          >
-            <div
-              class="absolute top-0.5 left-0.5 w-3 h-3 bg-white rounded-full shadow-sm transform transition-transform"
-              :class="{ 'translate-x-4': saveDraftEnabled }"
-            ></div>
-          </button>
-        </div>
-        <div
-          class="flex items-center gap-2 mr-1"
-          title="ITRANS in this editor only (does not change the extension-wide setting)"
-        >
-          <span class="text-[9px] font-bold uppercase tracking-tighter text-gray-400 hidden sm:inline">ITRANS</span>
-          <button
-            class="w-8 h-4 rounded-full transition-colors relative"
-            :class="isItransEnabled ? 'bg-[#E49B0F]' : 'bg-gray-200'"
-            :aria-pressed="isItransEnabled"
-            aria-label="Toggle ITRANS in this editor"
-            @click="toggleItrans"
-          >
-            <div
-              class="absolute top-0.5 left-0.5 w-3 h-3 bg-white rounded-full shadow-sm transform transition-transform"
-              :class="{ 'translate-x-4': isItransEnabled }"
-            ></div>
-          </button>
-        </div>
         <button
-          class="p-2 rounded-full transition-all text-gray-400 hover:text-[#E49B0F]"
-          :class="{ 'text-[#E49B0F]': isFullscreen }"
-          title="Toggle Full Screen"
-          @click="toggleFullscreen"
-        >
-          <carbon-minimize v-if="isFullscreen" class="text-xl" />
-          <carbon-maximize v-else class="text-xl" />
-        </button>
-        <button
-          class="hidden md:flex p-2 rounded-full transition-all text-gray-400 hover:text-[#E49B0F]"
-          :class="{ 'text-[#E49B0F]': isPinned }"
-          title="Pin Helper to Sidebar"
-          @click="isPinned = !isPinned"
-        >
-          <carbon-pin class="text-xl" :class="{ 'rotate-45': isPinned }" />
-        </button>
-        <button
-          class="p-2 rounded-full transition-all text-gray-400 hover:text-[#E49B0F]"
-          :class="{ 'text-[#E49B0F]': showCharToolbar }"
-          title="Toggle character toolbar"
-          aria-label="Toggle character toolbar"
-          :aria-pressed="showCharToolbar"
-          @click="showCharToolbar = !showCharToolbar"
-        >
-          <carbon-idea class="text-xl" />
-        </button>
-        <button
-          class="p-2 rounded-full transition-all text-gray-400 hover:text-[#E49B0F]"
-          title="Keyboard Shortcuts"
-          @click="showHelp = !showHelp"
-        >
-          <carbon-keyboard class="text-xl" />
-        </button>
-        <button
-          class="flex items-center gap-2 px-6 py-2 bg-[#2D3436] text-white rounded-full hover:bg-black transition-all shadow-md active:scale-95 text-xs font-bold uppercase tracking-widest leading-none h-[40px]"
+          class="flex items-center gap-1.5 ml-1 px-3.5 md:px-6 py-2 bg-[#2D3436] text-white rounded-full hover:bg-black transition-all shadow-md active:scale-95 text-xs font-bold uppercase tracking-widest leading-none h-[40px] shrink-0"
+          title="Copy page content"
+          aria-label="Copy page content"
           @click="copyToClipboard"
         >
           <carbon-copy />
-          <span class="hidden md:inline">Copy</span>
-        </button>
-        <button
-          class="p-2 rounded-full text-gray-300 hover:text-red-400 transition-colors"
-          title="Clear everything"
-          @click="clearText"
-        >
-          <carbon-trash-can class="text-xl" />
+          <span>Copy</span>
         </button>
       </div>
     </nav>
 
     <!-- Page tabs -->
     <div
-      class="fixed top-[72px] left-0 right-0 z-30 px-6 pt-1 pb-2 transition-all duration-500"
-      :class="[isScrolled ? 'bg-white/80 backdrop-blur-md' : 'bg-transparent', isPinned ? 'md:pr-[332px]' : '']"
+      class="fixed left-0 right-0 z-30 px-3 md:px-6 pt-1 pb-2 transition-all duration-500"
+      :class="[isScrolled ? 'bg-[#FAF9F6] border-b border-gray-100' : 'bg-[#FAF9F6]', isPinned ? 'md:pr-[332px]' : '']"
+      :style="{ top: `${headerHeight}px` }"
     >
-      <div
-        class="flex items-center gap-1 overflow-x-auto custom-scrollbar w-full mx-auto"
-        :style="{ maxWidth: `${tabsMaxWidth}px` }"
-      >
+      <div class="flex items-center gap-2 w-full">
         <div
-          v-for="page in pages"
-          :key="page.id"
-          class="group relative flex items-center shrink-0"
+          class="flex items-center gap-1 overflow-x-auto custom-scrollbar flex-1 min-w-0"
         >
+          <div
+            v-for="page in pages"
+            :key="page.id"
+            class="group relative flex items-center shrink-0"
+          >
+            <button
+              v-if="renamingPageId !== page.id"
+              class="px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide transition-all max-w-[10rem] truncate"
+              :class="page.id === activePageId
+                ? 'bg-[#E49B0F]/15 text-[#E49B0F]'
+                : 'text-gray-400 hover:text-gray-600 hover:bg-white/70'"
+              :title="page.name"
+              @click="switchPage(page.id)"
+              @dblclick.stop="startRename(page)"
+            >
+              {{ page.name }}
+            </button>
+            <input
+              v-else
+              :ref="(el) => setRenameInputRef(el, page.id)"
+              v-model="renameDraft"
+              class="px-3 py-1.5 rounded-full text-xs font-bold tracking-wide bg-white border border-[#E49B0F]/40 text-gray-800 outline-none shadow-sm w-28 max-w-[10rem]"
+              maxlength="40"
+              @keydown.enter.prevent="commitRename"
+              @keydown.escape.prevent="cancelRename"
+              @blur="commitRename"
+              @click.stop
+            >
+            <button
+              v-if="pages.length > 1 && renamingPageId !== page.id"
+              class="absolute -right-1 -top-1 w-4 h-4 rounded-full bg-white border border-gray-100 text-gray-300 hover:text-red-400 hover:border-red-100 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center shadow-sm"
+              title="Delete page"
+              @click.stop="deletePage(page.id)"
+            >
+              <span class="text-[10px] leading-none">&times;</span>
+            </button>
+          </div>
           <button
-            v-if="renamingPageId !== page.id"
-            class="px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide transition-all max-w-[10rem] truncate"
-            :class="page.id === activePageId
-              ? 'bg-[#E49B0F]/15 text-[#E49B0F]'
-              : 'text-gray-400 hover:text-gray-600 hover:bg-white/70'"
-            :title="page.name"
-            @click="switchPage(page.id)"
-            @dblclick.stop="startRename(page)"
+            class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-gray-300 hover:text-[#E49B0F] hover:bg-[#E49B0F]/10 transition-all"
+            title="New page"
+            @click="addPage"
           >
-            {{ page.name }}
-          </button>
-          <input
-            v-else
-            :ref="(el) => setRenameInputRef(el, page.id)"
-            v-model="renameDraft"
-            class="px-3 py-1.5 rounded-full text-xs font-bold tracking-wide bg-white border border-[#E49B0F]/40 text-gray-800 outline-none shadow-sm w-28 max-w-[10rem]"
-            maxlength="40"
-            @keydown.enter.prevent="commitRename"
-            @keydown.escape.prevent="cancelRename"
-            @blur="commitRename"
-            @click.stop
-          >
-          <button
-            v-if="pages.length > 1 && renamingPageId !== page.id"
-            class="absolute -right-1 -top-1 w-4 h-4 rounded-full bg-white border border-gray-100 text-gray-300 hover:text-red-400 hover:border-red-100 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center shadow-sm"
-            title="Delete page"
-            @click.stop="deletePage(page.id)"
-          >
-            <span class="text-[10px] leading-none">&times;</span>
+            <carbon-add class="text-lg" />
           </button>
         </div>
         <button
-          class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-gray-300 hover:text-[#E49B0F] hover:bg-[#E49B0F]/10 transition-all"
-          title="New page"
-          @click="addPage"
+          class="shrink-0 p-2 rounded-full text-gray-300 hover:text-red-400 transition-colors"
+          title="Clear everything"
+          aria-label="Clear everything"
+          @click="clearText"
         >
-          <carbon-add class="text-lg" />
+          <carbon-trash-can class="text-xl" />
         </button>
       </div>
     </div>
@@ -192,9 +202,9 @@
     <div class="flex flex-1 relative">
       <!-- Content Area -->
       <main
-        class="flex-1 flex flex-col items-center pt-32 pb-20 px-6 transition-all duration-500 ease-in-out w-full mx-auto"
+        class="flex-1 flex flex-col items-center pb-20 px-4 md:px-6 transition-all duration-500 ease-in-out w-full mx-auto"
         :class="[isPinned ? 'md:mr-[320px]' : '']"
-        :style="isPinned ? undefined : { maxWidth: `${mainMaxWidth}px` }"
+        :style="{ paddingTop: `${headerHeight + 48}px`, ...(isPinned ? {} : { maxWidth: `${mainMaxWidth}px` }) }"
       >
         <!-- Premium Character Toolbar -->
         <div
@@ -251,7 +261,8 @@
       <!-- Pinned Sidebar -->
       <aside
         v-if="isPinned"
-        class="hidden md:flex fixed right-0 top-0 bottom-0 w-[320px] bg-white border-l border-gray-100 shadow-2xl z-20 flex-col pt-32 px-8 overflow-y-auto custom-scrollbar animate-slide-left"
+        class="hidden md:flex fixed right-0 top-0 bottom-0 w-[320px] bg-white border-l border-gray-100 shadow-2xl z-20 flex-col px-8 overflow-y-auto custom-scrollbar animate-slide-left"
+        :style="{ paddingTop: `${headerHeight + 48}px` }"
       >
         <div class="flex justify-between items-center mb-8">
           <div>
@@ -346,7 +357,7 @@
             </div>
             <div class="flex items-center gap-2">
               <button
-                class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-xl text-gray-400 hover:text-[#E49B0F] transition-colors"
+                class="hidden md:flex w-10 h-10 rounded-full bg-gray-50 items-center justify-center text-xl text-gray-400 hover:text-[#E49B0F] transition-colors"
                 title="Pin to sidebar"
                 @click="isPinned = !isPinned; showHelp = false"
               >
@@ -393,8 +404,8 @@
         v-if="showToast"
         class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-[#E49B0F] text-white px-8 py-4 rounded-full shadow-2xl shadow-[#E49B0F]/30 flex items-center gap-3 font-bold text-sm animate-fade-in z-[60] border border-white/20"
       >
-        <carbon-checkmark />
-        Copied to clipboard
+        <carbon-checkmark v-if="toastOk" />
+        {{ toastMessage }}
       </div>
     </Transition>
   </div>
@@ -462,8 +473,13 @@ const widthInputRef = ref<HTMLInputElement | null>(null)
 /** Character toolbar visibility. Defaults on. */
 const showCharToolbar = ref(true)
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
+const headerRef = ref<HTMLElement | null>(null)
+const headerHeight = ref(typeof window !== 'undefined' && window.innerWidth < 1024 ? 126 : 80)
 const showHelp = ref(false)
 const showToast = ref(false)
+const toastMessage = ref('Copied to clipboard')
+const toastOk = ref(true)
+let toastTimer: ReturnType<typeof setTimeout> | undefined
 const isScrolled = ref(false)
 const isFullscreen = ref(false)
 const isPinned = ref(false)
@@ -478,7 +494,6 @@ const activePage = computed(() =>
   pages.value.find(p => p.id === activePageId.value) ?? pages.value[0],
 )
 
-const tabsMaxWidth = computed(() => Math.max(editorWidth.value, 672))
 const mainMaxWidth = computed(() => Math.max(editorWidth.value + 48, 896))
 
 const text = computed({
@@ -729,6 +744,14 @@ function handleScroll() {
   isScrolled.value = window.scrollY > 20
 }
 
+function syncHeaderHeight() {
+  const height = headerRef.value?.offsetHeight
+  if (height)
+    headerHeight.value = height
+}
+
+let headerObserver: ResizeObserver | undefined
+
 function syncTextareaHeight() {
   const el = textareaRef.value
   if (!el)
@@ -782,13 +805,64 @@ function handleHelperClick(event: MouseEvent) {
     insertChar(btn.dataset.char)
 }
 
-function copyToClipboard() {
-  if (!text.value) return
-  navigator.clipboard.writeText(text.value)
-    .then(() => {
-      showToast.value = true
-      setTimeout(() => showToast.value = false, 2000)
-    })
+function showCopyToast(message: string, ok: boolean) {
+  toastMessage.value = message
+  toastOk.value = ok
+  showToast.value = true
+  if (toastTimer)
+    clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => {
+    showToast.value = false
+  }, 2000)
+}
+
+function fallbackCopy(value: string) {
+  const el = textareaRef.value
+  if (el) {
+    const start = el.selectionStart
+    const end = el.selectionEnd
+    el.focus()
+    el.select()
+    const ok = document.execCommand('copy')
+    el.setSelectionRange(start, end)
+    if (ok)
+      return true
+  }
+
+  const helper = document.createElement('textarea')
+  helper.value = value
+  helper.setAttribute('readonly', '')
+  helper.style.position = 'fixed'
+  helper.style.left = '-9999px'
+  document.body.appendChild(helper)
+  helper.select()
+  const ok = document.execCommand('copy')
+  document.body.removeChild(helper)
+  return ok
+}
+
+async function copyToClipboard() {
+  const value = text.value
+  if (!value) {
+    showCopyToast('Nothing to copy', false)
+    return
+  }
+
+  let ok = false
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value)
+      ok = true
+    }
+  }
+  catch {
+    ok = false
+  }
+
+  if (!ok)
+    ok = fallbackCopy(value)
+
+  showCopyToast(ok ? 'Copied to clipboard' : 'Copy failed', ok)
 }
 
 function clearText() {
@@ -825,14 +899,24 @@ onMounted(async() => {
     hydrateFromStorage(res[PAGES_STORAGE_KEY], res[DRAFT_STORAGE_KEY])
   draftReady.value = true
   textareaRef.value?.focus()
-  nextTick(syncTextareaHeight)
+  nextTick(() => {
+    syncTextareaHeight()
+    syncHeaderHeight()
+  })
   window.addEventListener('scroll', handleScroll)
   window.addEventListener('resize', syncTextareaHeight)
+  window.addEventListener('resize', syncHeaderHeight)
+  if (headerRef.value && typeof ResizeObserver !== 'undefined') {
+    headerObserver = new ResizeObserver(syncHeaderHeight)
+    headerObserver.observe(headerRef.value)
+  }
 })
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
   window.removeEventListener('resize', syncTextareaHeight)
+  window.removeEventListener('resize', syncHeaderHeight)
+  headerObserver?.disconnect()
   if (draftReady.value && saveDraftEnabled.value) {
     getZenLocalStorage().then(storage =>
       storage.set({ [PAGES_STORAGE_KEY]: pagesState() }),
@@ -1078,6 +1162,12 @@ textarea::-moz-selection,
   color: white;
   transform: scale(1.15) rotate(90deg);
   border-color: #E49B0F;
+}
+
+@media (max-width: 379px) {
+  .zen-brand-text {
+    display: none;
+  }
 }
 
 @media (max-width: 768px) {
