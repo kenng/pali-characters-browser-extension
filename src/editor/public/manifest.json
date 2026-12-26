@@ -1,0 +1,28 @@
+{
+  "id": "./",
+  "name": "Pali (Pāḷi) Zen Editor",
+  "short_name": "Pali Zen",
+  "description": "Write Pali (Pāḷi) online in a distraction-free Zen Editor with diacritics and ITRANS.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FAF9F6",
+  "theme_color": "#E49B0F",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

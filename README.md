@@ -127,6 +127,8 @@ Use the Zen writing page in a normal browser (no extension required):
 
 **[https://kenng.github.io/pali-characters-browser-extension/](https://kenng.github.io/pali-characters-browser-extension/)**
 
+The web editor can be installed as an app (Chrome/Edge install, or Add to Home Screen / Dock). Drafts stay in the browser’s local storage.
+
 CI builds `dist-pages/` and deploys via GitHub Actions (`.github/workflows/deploy-pages.yml`).
 
 **GitHub Pages settings** (one-time): **Settings → Pages → Build and deployment → Source:** **GitHub Actions** (not “Jekyll” / README on `master`, and not the generic workflow that uploads the whole repo).
@@ -134,6 +136,14 @@ CI builds `dist-pages/` and deploys via GitHub Actions (`.github/workflows/deplo
 After `master` is pushed (or run **Deploy GitHub Pages (Zen Editor)** under Actions), wait a minute and reload the link above. Local build: `pnpm run build:pages` → `dist-pages/`.
 
 ## Changelog
+
+### 2.0.21 — 2026-12-26
+
+- Use `icon-192.png` as the Apple home-screen icon for the web Zen Editor
+
+### 2.0.20 — 2026-12-26
+
+- Allow the web Zen Editor to be installed as a PWA (standalone window, home screen / dock)
 
 ### 2.0.19 — 2026-12-26
 
