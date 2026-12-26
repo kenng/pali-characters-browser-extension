@@ -24,6 +24,30 @@ export function isFormElem(elem: Element): boolean {
   return false
 }
 
+/** Collapsed caret text before the insertion point, or null if there is a selection. */
+export function getTextBeforeCaret(elem: Element): string | null {
+  if (isFormElem(elem)) {
+    const field = elem as HTMLTextAreaElement
+    if (field.selectionStart == null || field.selectionStart !== field.selectionEnd)
+      return null
+    return field.value.slice(0, field.selectionStart)
+  }
+
+  const sel = window.getSelection()
+  if (!sel || sel.rangeCount === 0 || !sel.isCollapsed)
+    return null
+
+  const range = sel.getRangeAt(0)
+  const host = selectionEditingHost() ?? (elem instanceof HTMLElement ? elem : null)
+  if (!host)
+    return null
+
+  const pre = range.cloneRange()
+  pre.selectNodeContents(host)
+  pre.setEnd(range.startContainer, range.startOffset)
+  return pre.toString()
+}
+
 function isEditingHost(elem: Element): boolean {
   if (!(elem instanceof HTMLElement))
     return false

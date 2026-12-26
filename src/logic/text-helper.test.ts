@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   cursor_position,
   getText,
+  getTextBeforeCaret,
   insertIntoContentEditable,
   replaceBeforeCaret,
   selectionEditingHost,
@@ -147,6 +148,28 @@ describe('text-helper', () => {
 
       expect(insertIntoContentEditable('ṭ', 1)).toBe(true)
       expect(leaf.textContent).toBe('xxxṭ')
+    })
+  })
+
+  describe('getTextBeforeCaret', () => {
+    it('returns text before a collapsed caret in an input', () => {
+      const input = document.createElement('input')
+      input.value = 'saa'
+      document.body.appendChild(input)
+      input.focus()
+      input.selectionStart = 3
+      input.selectionEnd = 3
+
+      expect(getTextBeforeCaret(input)).toBe('saa')
+    })
+
+    it('returns null when the field has a selection', () => {
+      const input = document.createElement('input')
+      input.value = 'saa'
+      input.selectionStart = 1
+      input.selectionEnd = 3
+
+      expect(getTextBeforeCaret(input)).toBeNull()
     })
   })
 })

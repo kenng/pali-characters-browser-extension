@@ -149,4 +149,37 @@ describe('initPaliInput', () => {
     input.dispatchEvent(second)
     expect(second.defaultPrevented).toBe(true)
   })
+
+  it('converts ITRANS from input events when keydown is Unidentified', () => {
+    setItransEnabled(true)
+    resetItransBuffer()
+
+    const input = document.createElement('input')
+    document.body.appendChild(input)
+    initPaliInput()
+    input.focus()
+
+    input.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Unidentified',
+      bubbles: true,
+      cancelable: true,
+    }))
+    input.value = 'a'
+    input.selectionStart = 1
+    input.selectionEnd = 1
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: 'a' }))
+    expect(input.value).toBe('a')
+
+    input.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Unidentified',
+      bubbles: true,
+      cancelable: true,
+    }))
+    input.value = 'aa'
+    input.selectionStart = 2
+    input.selectionEnd = 2
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: 'a' }))
+    expect(input.value).toBe('ā')
+    expect(input.selectionEnd).toBe(1)
+  })
 })

@@ -176,7 +176,8 @@
           :style="{ maxWidth: `${editorWidth}px` }">
           <textarea ref="textareaRef" v-model="text" placeholder="Peace begins with the first word..."
             class="w-full bg-transparent p-0 leading-[1.7] resize-none focus:outline-none font-serif text-[#2D3436] placeholder-[#E49B0F]/20 min-h-[60vh] pb-32 overflow-hidden"
-            :style="{ fontSize: `${fontSize}px` }" @keydown="handleKeydown" @input="syncTextareaHeight"></textarea>
+            :style="{ fontSize: `${fontSize}px` }" @keydown="handleKeydown" @beforeinput="handleBeforeInput"
+            @input="handleInput" @compositionend="handleCompositionEnd"></textarea>
         </div>
       </main>
 
@@ -308,7 +309,13 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, computed, onUnmounted, nextTick } from 'vue'
 import { useDebounceFn } from '@vueuse/core'
-import { onItransKeyDown, resetItransBuffer } from '~/logic/itrans'
+import {
+  matchItransSuffix,
+  onItransKeyDown,
+  resetItransBuffer,
+  shouldSkipItransInput,
+  shouldSkipItransKeyDown,
+} from '~/logic/itrans'
 import { onKeyDown } from '~/logic/pali-keyboard'
 import { getKeyboardMappingStr } from '~/logic/pali-keyboard-help'
 import { armOsInsertSuppress, installOsInsertSuppress } from '~/logic/os-insert-suppress'
@@ -659,25 +666,47 @@ function syncTextareaHeight() {
   el.style.height = `${el.scrollHeight}px`
 }
 
+let applyingItransInput = false
+
 function insertChar(char: string, backspace = 0) {
   const el = textareaRef.value
   if (!el) return
 
   const start = el.selectionStart
   const end = el.selectionEnd
-  const content = text.value
+  const content = el.value
   const replaceFrom = Math.max(0, start - backspace)
 
   // Robust insertion using selection indices
   text.value = content.substring(0, replaceFrom) + char + content.substring(end)
+  el.value = text.value
 
   // Maintain focus and update caret position
+  const nextPos = replaceFrom + char.length
+  el.setSelectionRange(nextPos, nextPos)
   setTimeout(() => {
     el.focus()
-    const nextPos = replaceFrom + char.length
     el.setSelectionRange(nextPos, nextPos)
     syncTextareaHeight()
   }, 0)
+}
+
+function commitEditorItrans(extra = '') {
+  const el = textareaRef.value
+  if (!el || el.selectionStart !== el.selectionEnd)
+    return false
+  const commit = matchItransSuffix(el.value.slice(0, el.selectionStart) + extra)
+  if (!commit)
+    return false
+  const backspace = Math.max(0, commit.backspace - extra.length)
+  applyingItransInput = true
+  try {
+    insertChar(commit.char, backspace)
+  }
+  finally {
+    applyingItransInput = false
+  }
+  return true
 }
 
 function handleKeydown(event: KeyboardEvent) {
@@ -692,9 +721,46 @@ function handleKeydown(event: KeyboardEvent) {
   if (!isItransEnabled.value)
     return
 
+  if (shouldSkipItransKeyDown(event))
+    return
+
   const commit = onItransKeyDown(event)
   if (commit)
     insertChar(commit.char, commit.backspace)
+}
+
+function handleBeforeInput(event: InputEvent) {
+  if (!isItransEnabled.value || applyingItransInput)
+    return
+  if (shouldSkipItransInput(event))
+    return
+  if (event.inputType && event.inputType !== 'insertText')
+    return
+  const data = event.data
+  if (!data)
+    return
+  const el = textareaRef.value
+  if (!el || el.selectionStart !== el.selectionEnd)
+    return
+  if (!matchItransSuffix(el.value.slice(0, el.selectionStart) + data))
+    return
+  event.preventDefault()
+  commitEditorItrans(data)
+}
+
+function handleInput(event: Event) {
+  syncTextareaHeight()
+  if (!isItransEnabled.value || applyingItransInput)
+    return
+  if (shouldSkipItransInput(event as InputEvent))
+    return
+  commitEditorItrans()
+}
+
+function handleCompositionEnd() {
+  if (!isItransEnabled.value || applyingItransInput)
+    return
+  commitEditorItrans()
 }
 
 function handleHelperClick(event: MouseEvent) {

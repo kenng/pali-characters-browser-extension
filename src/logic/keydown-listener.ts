@@ -1,18 +1,27 @@
 import { armOsInsertSuppress, installOsInsertSuppress } from './os-insert-suppress'
-import { onItransKeyDown, resetItransBuffer } from './itrans'
+import {
+  matchItransSuffix,
+  onItransKeyDown,
+  resetItransBuffer,
+  shouldSkipItransInput,
+  shouldSkipItransKeyDown,
+} from './itrans'
 import { onKeyDown } from './pali-keyboard'
 import {
   getText,
+  getTextBeforeCaret,
   insertIntoContentEditable,
   isContentEditableInsert,
   isFormElem,
   replaceBeforeCaret,
+  selectionEditingHost,
   setCaret,
   setText,
 } from './text-helper'
 
 let osSuppressInstalled = false
 let itransEnabled = true
+let applyingItransInput = false
 
 export function setItransEnabled(enabled: boolean) {
   itransEnabled = enabled
@@ -65,6 +74,9 @@ function keyDownHandler(ev: Event) {
   if (!itransEnabled)
     return
 
+  if (shouldSkipItransKeyDown(event))
+    return
+
   const commit = onItransKeyDown(event)
   if (commit) {
     insertCharToActive(commit.char, commit.backspace)
@@ -72,17 +84,91 @@ function keyDownHandler(ev: Event) {
   }
 }
 
+function itransTarget(ev: Event): Element | null {
+  const target = ev.target
+  if (target instanceof Element && (isFormElem(target) || (target instanceof HTMLElement && target.isContentEditable)))
+    return target
+  const host = selectionEditingHost()
+  if (host)
+    return host
+  const active = document.activeElement
+  if (active instanceof Element && (isFormElem(active) || (active instanceof HTMLElement && active.isContentEditable)))
+    return active
+  return null
+}
+
+function commitItransFromField(elem: Element, extra = '') {
+  const before = getTextBeforeCaret(elem)
+  if (before == null)
+    return false
+  const commit = matchItransSuffix(before + extra)
+  if (!commit)
+    return false
+  const alreadyInserted = extra.length
+  const backspace = Math.max(0, commit.backspace - alreadyInserted)
+  applyingItransInput = true
+  try {
+    insertCharToActive(commit.char, backspace)
+  }
+  finally {
+    applyingItransInput = false
+  }
+  return true
+}
+
+function beforeInputHandler(ev: Event) {
+  if (!itransEnabled || applyingItransInput)
+    return
+  const event = ev as InputEvent
+  if (shouldSkipItransInput(event))
+    return
+  if (event.inputType && event.inputType !== 'insertText')
+    return
+  const data = event.data
+  if (!data)
+    return
+  const elem = itransTarget(event)
+  if (!elem)
+    return
+  const before = getTextBeforeCaret(elem)
+  if (before == null)
+    return
+  if (!matchItransSuffix(before + data))
+    return
+  event.preventDefault()
+  commitItransFromField(elem, data)
+}
+
+function inputHandler(ev: Event) {
+  if (!itransEnabled || applyingItransInput)
+    return
+  const event = ev as InputEvent
+  if (shouldSkipItransInput(event))
+    return
+  const elem = itransTarget(event)
+  if (!elem)
+    return
+  commitItransFromField(elem)
+}
+
+function compositionEndHandler(ev: Event) {
+  if (!itransEnabled || applyingItransInput)
+    return
+  const elem = itransTarget(ev)
+  if (!elem)
+    return
+  commitItransFromField(elem)
+}
+
 function docAddKeydownListener() {
-  document.removeEventListener(
-    'keydown',
-    keyDownHandler,
-    { capture: true },
-  )
-  document.addEventListener(
-    'keydown',
-    keyDownHandler,
-    { capture: true },
-  )
+  document.removeEventListener('keydown', keyDownHandler, { capture: true })
+  document.addEventListener('keydown', keyDownHandler, { capture: true })
+  document.removeEventListener('beforeinput', beforeInputHandler, { capture: true })
+  document.addEventListener('beforeinput', beforeInputHandler, { capture: true })
+  document.removeEventListener('input', inputHandler, { capture: true })
+  document.addEventListener('input', inputHandler, { capture: true })
+  document.removeEventListener('compositionend', compositionEndHandler, { capture: true })
+  document.addEventListener('compositionend', compositionEndHandler, { capture: true })
 }
 
 export default function initPaliInput() {

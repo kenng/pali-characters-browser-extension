@@ -1,10 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   getItransBuffer,
+  isSoftKeyboardEnvironment,
   itransHelpRows,
   itransMap,
+  matchItransSuffix,
   onItransKeyDown,
   resetItransBuffer,
+  shouldSkipItransInput,
+  shouldSkipItransKeyDown,
 } from './itrans'
 
 function keyEvent(key: string, partial: {
@@ -117,6 +121,51 @@ describe('itrans', () => {
 
       onItransKeyDown(keyEvent('.'))
       expect(getItransBuffer()).toBe('.')
+    })
+  })
+
+  describe('matchItransSuffix', () => {
+    it('matches sequences already present before the caret', () => {
+      expect(matchItransSuffix('aa')).toEqual({ char: 'ā', backspace: 2 })
+      expect(matchItransSuffix('sa.')).toBeUndefined()
+      expect(matchItransSuffix('sa.m')).toEqual({ char: 'ṃ', backspace: 2 })
+      expect(matchItransSuffix('AA')).toEqual({ char: 'Ā', backspace: 2 })
+    })
+  })
+
+  describe('mobile / IME keydowns', () => {
+    it('skips Unidentified and keyCode 229 keydowns', () => {
+      const unidentified = new KeyboardEvent('keydown', {
+        key: 'Unidentified',
+        bubbles: true,
+        cancelable: true,
+      })
+      Object.defineProperty(unidentified, 'keyCode', { get: () => 229 })
+      expect(shouldSkipItransKeyDown(unidentified)).toBe(true)
+    })
+
+    it('treats Android and iPhone user agents as soft keyboards', () => {
+      expect(isSoftKeyboardEnvironment({
+        userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36',
+        platform: 'Linux armv8l',
+        maxTouchPoints: 5,
+      } as Navigator)).toBe(true)
+      expect(isSoftKeyboardEnvironment({
+        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15',
+        platform: 'iPhone',
+        maxTouchPoints: 5,
+      } as Navigator)).toBe(true)
+      expect(isSoftKeyboardEnvironment({
+        userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
+        platform: 'MacIntel',
+        maxTouchPoints: 0,
+      } as Navigator)).toBe(false)
+    })
+
+    it('skips paste and composing input events', () => {
+      expect(shouldSkipItransInput({ isComposing: true, inputType: 'insertText' } as InputEvent)).toBe(true)
+      expect(shouldSkipItransInput({ isComposing: false, inputType: 'insertFromPaste' } as InputEvent)).toBe(true)
+      expect(shouldSkipItransInput({ isComposing: false, inputType: 'insertText' } as InputEvent)).toBe(false)
     })
   })
 })

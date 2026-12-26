@@ -137,6 +137,10 @@ After `master` is pushed (or run **Deploy GitHub Pages (Zen Editor)** under Acti
 
 ## Changelog
 
+### 2.0.23 — 2026-12-26
+
+- Fix ITRANS on phones: convert sequences from the typed text so Android and iOS on-screen keyboards still produce ā, ī, ū, and the other Pāli letters
+
 ### 2.0.22 — 2026-12-26
 
 - Zen Editor: on mobile, hide the character-toolbar lamp, keep the Pāli Zen title, and leave only the toolbar sticky so the title and page tabs scroll away
