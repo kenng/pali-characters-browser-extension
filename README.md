@@ -127,7 +127,7 @@ Use the Zen writing page in a normal browser (no extension required):
 
 **[https://kenng.github.io/pali-characters-browser-extension/](https://kenng.github.io/pali-characters-browser-extension/)**
 
-The web editor can be installed as an app (Chrome/Edge install, or Add to Home Screen / Dock). Drafts stay in the browser’s local storage.
+The web editor can be installed as an app (Chrome/Edge install, or Add to Home Screen / Dock). After the first visit it keeps working offline; drafts stay in the browser’s local storage.
 
 CI builds `dist-pages/` and deploys via GitHub Actions (`.github/workflows/deploy-pages.yml`).
 
@@ -136,6 +136,10 @@ CI builds `dist-pages/` and deploys via GitHub Actions (`.github/workflows/deplo
 After `master` is pushed (or run **Deploy GitHub Pages (Zen Editor)** under Actions), wait a minute and reload the link above. Local build: `pnpm run build:pages` → `dist-pages/`.
 
 ## Changelog
+
+### 2.0.27 — 2026-12-27
+
+- Make the web Zen Editor PWA available offline after the first visit
 
 ### 2.0.26 — 2026-12-27
 

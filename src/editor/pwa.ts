@@ -23,8 +23,11 @@ export function registerZenPwa() {
 
   const base = appBasePath()
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch(() => {
-      // Installability does not depend on the service worker; ignore missing files in dev.
+    navigator.serviceWorker.register(`${base}sw.js`, {
+      scope: base,
+      updateViaCache: 'none',
+    }).catch(() => {
+      // Dev server has no sw.js; the production Pages build registers it.
     })
   })
 }
