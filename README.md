@@ -137,6 +137,14 @@ After `master` is pushed (or run **Deploy GitHub Pages (Zen Editor)** under Acti
 
 ## Changelog
 
+### 2.0.33 — 2026-12-27
+
+- Zen Editor: align the Clear bin icon with the other toolbar icons
+
+### 2.0.32 — 2026-12-27
+
+- Zen Editor: use one upright keyboard icon for shortcuts and the pinned helper
+
 ### 2.0.31 — 2026-12-27
 
 - Zen Editor: align the character-rail close button with the letter column

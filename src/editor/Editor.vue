@@ -44,8 +44,7 @@
       </div>
 
       <div class="flex items-center gap-1 md:gap-2 w-full lg:w-auto lg:ml-auto min-w-0">
-        <div
-          class="flex items-center gap-1 md:gap-4 flex-1 lg:flex-none min-w-0 overflow-x-auto custom-scrollbar pb-0.5">
+        <div class="flex items-center gap-1 md:gap-4 flex-1 lg:flex-none min-w-0 overflow-x-auto custom-scrollbar">
           <div class="flex items-center gap-1 mr-1 shrink-0" title="Editor font size">
             <button
               class="w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-[#E49B0F] transition-all disabled:opacity-30 disabled:pointer-events-none"
@@ -89,9 +88,11 @@
             <carbon-minimize v-if="isFullscreen" class="text-xl" />
             <carbon-maximize v-else class="text-xl" />
           </button>
-          <button class="hidden md:flex p-2 rounded-full transition-all text-gray-400 hover:text-[#E49B0F] shrink-0"
-            :class="{ 'text-[#E49B0F]': isPinned }" title="Pin Helper to Sidebar" @click="isPinned = !isPinned">
-            <carbon-pin class="text-xl" :class="{ 'rotate-45': isPinned }" />
+          <button
+            class="inline-flex items-center justify-center p-2 rounded-full transition-all text-gray-400 hover:text-[#E49B0F] shrink-0"
+            :class="{ 'text-[#E49B0F]': isPinned || showHelp }" title="Keyboard Shortcuts"
+            aria-label="Keyboard Shortcuts" :aria-pressed="isPinned || showHelp" @click="toggleKeyboardHelper">
+            <carbon-keyboard class="text-xl" />
           </button>
           <button class="hidden md:flex p-2 rounded-full transition-all text-gray-400 hover:text-[#E49B0F] shrink-0"
             :class="{ 'text-[#E49B0F]': showCharToolbar }" title="Toggle character toolbar"
@@ -99,12 +100,9 @@
             @click="showCharToolbar = !showCharToolbar">
             <carbon-idea class="text-xl" />
           </button>
-          <button class="p-2 rounded-full transition-all text-gray-400 hover:text-[#E49B0F] shrink-0"
-            title="Keyboard Shortcuts" aria-label="Keyboard Shortcuts" @click="showHelp = !showHelp">
-            <carbon-keyboard class="text-xl" />
-          </button>
         </div>
-        <button class="p-2 rounded-full transition-all text-gray-300 hover:text-red-400 shrink-0"
+        <button
+          class="inline-flex items-center justify-center p-2 rounded-full transition-all text-gray-300 hover:text-red-400 shrink-0"
           title="Clear everything" aria-label="Clear everything" @click="clearText">
           <carbon-trash-can class="text-xl" />
         </button>
@@ -677,6 +675,16 @@ function toggleItrans() {
   isItransEnabled.value = !isItransEnabled.value
   if (!isItransEnabled.value)
     resetItransBuffer()
+}
+
+function toggleKeyboardHelper() {
+  if (isMdUp.value) {
+    isPinned.value = !isPinned.value
+    if (isPinned.value)
+      showHelp.value = false
+    return
+  }
+  showHelp.value = !showHelp.value
 }
 
 function toggleFullscreen() {

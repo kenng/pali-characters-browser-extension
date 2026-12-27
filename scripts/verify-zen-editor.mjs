@@ -366,7 +366,7 @@ async function runChecks(cdp, url) {
   })
 
   await check('closing the keyboard guide leaves the writing area clickable', async () => {
-    await setViewport(cdp, 1280, 860, false)
+    await setViewport(cdp, 390, 800, true)
     await resetEditor(cdp, url, { toolbar: false })
     await cdp.eval('document.querySelector(\'[aria-label="Keyboard Shortcuts"]\').click()')
     await waitUntil(
@@ -398,7 +398,7 @@ async function runChecks(cdp, url) {
   await check('pinned helper stays below the page tabs', async () => {
     await setViewport(cdp, 1280, 860, false)
     await resetEditor(cdp, url, { toolbar: false })
-    await cdp.eval('document.querySelector(\'[title="Pin Helper to Sidebar"]\').click()')
+    await cdp.eval('document.querySelector(\'[aria-label="Keyboard Shortcuts"]\').click()')
     await sleep(300)
     const state = await cdp.eval(`
       (() => {
@@ -413,7 +413,7 @@ async function runChecks(cdp, url) {
     `)
     assert(state.pinned, 'pinned helper did not open')
     assert(state.asidePad === state.mainPad, `sidebar pad ${state.asidePad} != main pad ${state.mainPad}`)
-    await cdp.eval('document.querySelector(\'[title="Pin Helper to Sidebar"]\').click()')
+    await cdp.eval('document.querySelector(\'[aria-label="Keyboard Shortcuts"]\').click()')
   })
 
   await check('clicking a rail character inserts it into the writing area', async () => {
