@@ -130,10 +130,10 @@ export function getKeyboardMappingStr(): string {
     return sectionHtml
   }
 
+  htmlStr += getItransHelpSection()
   htmlStr += renderSection('Tilde characters', tilde, 'tilde')
   htmlStr += renderSection('Underdot characters', underdot, 'underdot')
   htmlStr += renderSection('Overdot characters', overdot, 'overdot')
-  htmlStr += getItransHelpSection()
 
   return htmlStr
 }

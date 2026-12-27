@@ -95,6 +95,16 @@ describe('pali-keyboard-help', () => {
       expect(html).toContain('<kbd>;n</kbd>')
       expect(html).toContain('<kbd>.g</kbd>')
     })
+
+    it('places ITRANS after Quick Insert and before the shortcut sections', () => {
+      const html = getKeyboardMappingStr()
+      const quickInsert = html.indexOf('Quick Insert')
+      const itrans = html.indexOf('ITRANS (when enabled)')
+      const tildeSection = html.indexOf('Tilde characters')
+      expect(quickInsert).toBeGreaterThan(-1)
+      expect(itrans).toBeGreaterThan(quickInsert)
+      expect(tildeSection).toBeGreaterThan(itrans)
+    })
   })
 
   describe('getItransHelpSection', () => {

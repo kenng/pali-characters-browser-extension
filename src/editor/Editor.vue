@@ -168,7 +168,7 @@
       <!-- Pinned Sidebar -->
       <aside v-if="isPinned"
         class="hidden md:flex fixed top-0 bottom-0 w-[320px] bg-white border-l border-gray-100 shadow-2xl z-20 flex-col px-8 overflow-y-auto custom-scrollbar animate-slide-left"
-        :style="{ paddingTop: `${desktopContentOffset}px`, right: showCharToolbar ? `${charRailWidth}px` : '0px' }">
+        :style="{ paddingTop: `${pinnedHelperTop}px`, right: showCharToolbar ? `${charRailWidth}px` : '0px' }">
         <div class="flex justify-between items-center mb-8">
           <div>
             <h2 class="text-lg font-bold tracking-tight">
@@ -182,7 +182,8 @@
             <carbon-close class="text-lg" />
           </button>
         </div>
-        <div class="text-sm" @click="handleHelperClick" v-html="keyboardHelpContent"></div>
+        <div class="text-sm" @mousedown="handleHelperMouseDown" @click="handleHelperClick" v-html="keyboardHelpContent">
+        </div>
         <div class="mt-8 p-5 bg-amber-50 rounded-2xl border border-amber-100 mb-8">
           <div class="flex gap-2 text-amber-800 font-bold text-[10px] mb-1 uppercase tracking-wider">
             <carbon-information class="text-xs" />
@@ -276,7 +277,7 @@
           </div>
 
           <div class="flex-1 overflow-y-auto pr-4 custom-scrollbar space-y-8">
-            <div @click="handleHelperClick" v-html="keyboardHelpContent"></div>
+            <div @mousedown="handleHelperMouseDown" @click="handleHelperClick" v-html="keyboardHelpContent"></div>
 
             <div class="mt-8 p-6 bg-amber-50 rounded-2xl border border-amber-100">
               <div class="flex gap-3 text-amber-800 font-bold text-sm mb-2">
@@ -351,6 +352,7 @@ const EDITOR_WIDTH_STEP = 1
 const CHAR_RAIL_WIDTH = 56
 const CHAR_RAIL_WIDTH_MD = 64
 const PINNED_HELPER_WIDTH = 320
+const PINNED_HELPER_TOP_GAP = 16
 
 interface ZenPage {
   id: string
@@ -419,6 +421,7 @@ const activePage = computed(() =>
 
 const mainMaxWidth = computed(() => Math.max(editorWidth.value + 48, 896))
 const desktopContentOffset = computed(() => headerHeight.value + tabsHeight.value)
+const pinnedHelperTop = computed(() => desktopContentOffset.value + PINNED_HELPER_TOP_GAP)
 const railTop = computed(() => (isMdUp.value ? desktopContentOffset.value : headerBottom.value))
 const charRailWidth = computed(() => (isMdUp.value ? CHAR_RAIL_WIDTH_MD : CHAR_RAIL_WIDTH))
 const viewportWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 1280)
@@ -851,11 +854,20 @@ function handleCompositionEnd() {
   commitEditorItrans()
 }
 
-function handleHelperClick(event: MouseEvent) {
+function helperInsertButton(event: MouseEvent) {
   const target = event.target as HTMLElement
-  const btn = target.closest('.pk-insert-btn') as HTMLElement
-  if (btn && btn.dataset.char)
-    insertChar(btn.dataset.char)
+  return target.closest('.pk-insert-btn, .pk-quick-char') as HTMLElement | null
+}
+
+function handleHelperMouseDown(event: MouseEvent) {
+  if (helperInsertButton(event)?.dataset.char)
+    event.preventDefault()
+}
+
+function handleHelperClick(event: MouseEvent) {
+  const char = helperInsertButton(event)?.dataset.char
+  if (char)
+    insertChar(char)
 }
 
 function showCopyToast(message: string, ok: boolean) {

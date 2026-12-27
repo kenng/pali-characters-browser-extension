@@ -402,17 +402,40 @@ async function runChecks(cdp, url) {
     await sleep(300)
     const state = await cdp.eval(`
       (() => {
-        const aside = document.querySelector('aside');
+        const aside = [...document.querySelectorAll('aside')].find(el => el.textContent.includes('Quick Reference'));
         const main = document.querySelector('main');
+        const tabs = document.querySelector('.zen-page-tabs');
+        const heading = [...document.querySelectorAll('h2')].find(el => el.textContent.includes('Quick Reference'));
+        const tabsBottom = tabs ? tabs.getBoundingClientRect().bottom : 0;
+        const headingTop = heading ? heading.getBoundingClientRect().top : 0;
         return {
           asidePad: aside && getComputedStyle(aside).paddingTop,
           mainPad: getComputedStyle(main).paddingTop,
           pinned: Boolean(aside),
+          headingGap: headingTop - tabsBottom,
         };
       })()
     `)
     assert(state.pinned, 'pinned helper did not open')
-    assert(state.asidePad === state.mainPad, `sidebar pad ${state.asidePad} != main pad ${state.mainPad}`)
+    assert(parseFloat(state.asidePad) >= parseFloat(state.mainPad), `sidebar pad ${state.asidePad} is above main pad ${state.mainPad}`)
+    assert(state.headingGap >= 12, `Quick Reference is ${state.headingGap}px from the tab bar, expected at least 12px`)
+    await cdp.eval('document.querySelector(\'[aria-label="Keyboard Shortcuts"]\').click()')
+  })
+
+  await check('clicking Quick Insert inserts a character into the writing area', async () => {
+    await setViewport(cdp, 1280, 860, false)
+    await resetEditor(cdp, url, { toolbar: false })
+    await cdp.eval('document.querySelector(\'[aria-label="Keyboard Shortcuts"]\').click()')
+    await sleep(300)
+    await cdp.eval(`
+      (() => {
+        const btn = document.querySelector('.pk-quick-char[data-char="ā"]');
+        btn.click();
+      })()
+    `)
+    await sleep(100)
+    const value = await cdp.eval('document.querySelector("textarea").value')
+    assert(value.includes('ā'), `expected Quick Insert ā, got ${JSON.stringify(value)}`)
     await cdp.eval('document.querySelector(\'[aria-label="Keyboard Shortcuts"]\').click()')
   })
 

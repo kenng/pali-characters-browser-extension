@@ -137,6 +137,14 @@ After `master` is pushed (or run **Deploy GitHub Pages (Zen Editor)** under Acti
 
 ## Changelog
 
+### 2.0.35 — 2026-12-27
+
+- Zen Editor: show the ITRANS section in Quick Reference right after Quick Insert
+
+### 2.0.34 — 2026-12-27
+
+- Zen Editor: keep space below the page tabs in the pinned helper, and insert characters from Quick Insert
+
 ### 2.0.33 — 2026-12-27
 
 - Zen Editor: align the Clear bin icon with the other toolbar icons
