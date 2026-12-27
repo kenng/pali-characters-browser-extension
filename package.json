@@ -1,6 +1,6 @@
 {
   "name": "pali-input-browser-extension",
-  "version": "2.0.25",
+  "version": "2.0.26",
   "updated": "2026-12-27",
   "displayName": "Pāli Characters Inputs",
   "description": "Browser extension to input Pāli characters easily",
@@ -27,6 +27,7 @@
     "lint": "eslint 'src/**/*.{json,ts,js,vue}'",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:editor": "node scripts/verify-zen-editor.mjs",
     "zip-build": "pnpm run build && pnpm run zip",
     "zip": "rm -f extension.zip && (cd extension && zip -r ../extension.zip .)",
     "publish:chrome": "esno scripts/publish-chrome.ts",

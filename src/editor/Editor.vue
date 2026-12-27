@@ -107,10 +107,10 @@
     </nav>
 
     <!-- Page tabs -->
-    <div class="relative md:fixed left-0 right-0 z-30 px-3 md:px-6 pt-1 pb-2 transition-all duration-500"
+    <div ref="tabsRef" class="zen-page-tabs relative md:fixed left-0 right-0 z-30 px-3 md:px-6 pt-1 pb-2 transition-all duration-500 pointer-events-none"
       :class="[isScrolled ? 'bg-[#FAF9F6] border-b border-gray-100' : 'bg-[#FAF9F6]', isPinned ? 'md:pr-[332px]' : '']"
-      :style="isMobileView ? undefined : { top: `${headerHeight}px` }">
-      <div class="flex items-center gap-2 w-full">
+      :style="{ '--zen-header-height': `${headerHeight}px` }">
+      <div class="flex items-center gap-2 w-full pointer-events-auto">
         <div class="flex items-center gap-1 overflow-x-auto custom-scrollbar flex-1 min-w-0">
           <div v-for="page in pages" :key="page.id" class="group relative flex items-center shrink-0">
             <button v-if="renamingPageId !== page.id"
@@ -147,9 +147,9 @@
     <div class="flex flex-1 relative">
       <!-- Content Area -->
       <main
-        class="flex-1 flex flex-col items-center pb-20 px-4 md:px-6 transition-all duration-500 ease-in-out w-full mx-auto"
+        class="zen-main flex-1 flex flex-col items-center pb-20 px-4 md:px-6 transition-all duration-500 ease-in-out w-full mx-auto"
         :class="[isPinned ? 'md:mr-[320px]' : '']"
-        :style="{ paddingTop: isMobileView ? '16px' : `${headerHeight + 48}px`, ...(isPinned ? {} : { maxWidth: `${mainMaxWidth}px` }) }">
+        :style="{ '--zen-desktop-offset': `${desktopContentOffset}px`, ...(isPinned ? {} : { maxWidth: `${mainMaxWidth}px` }) }">
         <!-- Premium Character Toolbar -->
         <div v-if="showCharToolbar" class="w-full flex justify-center mb-12 animate-fade-in transition-all duration-700"
           :class="[isScrolled ? 'opacity-40 hover:opacity-100' : 'opacity-100']">
@@ -184,7 +184,7 @@
       <!-- Pinned Sidebar -->
       <aside v-if="isPinned"
         class="hidden md:flex fixed right-0 top-0 bottom-0 w-[320px] bg-white border-l border-gray-100 shadow-2xl z-20 flex-col px-8 overflow-y-auto custom-scrollbar animate-slide-left"
-        :style="{ paddingTop: `${headerHeight + 48}px` }">
+        :style="{ paddingTop: `${desktopContentOffset}px` }">
         <div class="flex justify-between items-center mb-8">
           <div>
             <h2 class="text-lg font-bold tracking-tight">
@@ -383,8 +383,10 @@ const widthInputRef = ref<HTMLInputElement | null>(null)
 const showCharToolbar = ref(true)
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 const headerRef = ref<HTMLElement | null>(null)
+const tabsRef = ref<HTMLElement | null>(null)
 const headerHeight = ref(typeof window !== 'undefined' && window.innerWidth < 1024 ? 126 : 80)
-const isMobileView = ref(typeof window !== 'undefined' && window.innerWidth < 768)
+/** Desktop page-tab strip height. Measured so closing the character toolbar cannot tuck the editor under the tabs. */
+const tabsHeight = ref(58)
 const showHelp = ref(false)
 const showToast = ref(false)
 const toastMessage = ref('Copied to clipboard')
@@ -405,6 +407,7 @@ const activePage = computed(() =>
 )
 
 const mainMaxWidth = computed(() => Math.max(editorWidth.value + 48, 896))
+const desktopContentOffset = computed(() => headerHeight.value + tabsHeight.value)
 
 const text = computed({
   get: () => activePage.value?.content ?? '',
@@ -660,11 +663,14 @@ function syncHeaderHeight() {
     headerHeight.value = height
 }
 
-function syncMobileView() {
-  isMobileView.value = window.innerWidth < 768
+function syncTabsHeight() {
+  const height = tabsRef.value?.offsetHeight
+  if (height)
+    tabsHeight.value = height
 }
 
 let headerObserver: ResizeObserver | undefined
+let tabsObserver: ResizeObserver | undefined
 
 function syncTextareaHeight() {
   const el = textareaRef.value
@@ -875,15 +881,21 @@ onMounted(async () => {
   nextTick(() => {
     syncTextareaHeight()
     syncHeaderHeight()
+    syncTabsHeight()
   })
   window.addEventListener('scroll', handleScroll)
   window.addEventListener('resize', syncTextareaHeight)
   window.addEventListener('resize', syncHeaderHeight)
-  window.addEventListener('resize', syncMobileView)
-  syncMobileView()
-  if (headerRef.value && typeof ResizeObserver !== 'undefined') {
-    headerObserver = new ResizeObserver(syncHeaderHeight)
-    headerObserver.observe(headerRef.value)
+  window.addEventListener('resize', syncTabsHeight)
+  if (typeof ResizeObserver !== 'undefined') {
+    if (headerRef.value) {
+      headerObserver = new ResizeObserver(syncHeaderHeight)
+      headerObserver.observe(headerRef.value)
+    }
+    if (tabsRef.value) {
+      tabsObserver = new ResizeObserver(syncTabsHeight)
+      tabsObserver.observe(tabsRef.value)
+    }
   }
 })
 
@@ -891,8 +903,9 @@ onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
   window.removeEventListener('resize', syncTextareaHeight)
   window.removeEventListener('resize', syncHeaderHeight)
-  window.removeEventListener('resize', syncMobileView)
+  window.removeEventListener('resize', syncTabsHeight)
   headerObserver?.disconnect()
+  tabsObserver?.disconnect()
   if (draftReady.value && saveDraftEnabled.value) {
     getZenLocalStorage().then(storage =>
       storage.set({ [PAGES_STORAGE_KEY]: pagesState() }),
@@ -909,6 +922,20 @@ body {
   padding: 0;
   background-color: #FAF9F6;
   overscroll-behavior-y: none;
+}
+
+.zen-main {
+  padding-top: 16px;
+}
+
+@media (min-width: 768px) {
+  .zen-page-tabs {
+    top: var(--zen-header-height);
+  }
+
+  .zen-main {
+    padding-top: var(--zen-desktop-offset);
+  }
 }
 
 /*

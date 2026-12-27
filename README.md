@@ -137,6 +137,10 @@ After `master` is pushed (or run **Deploy GitHub Pages (Zen Editor)** under Acti
 
 ## Changelog
 
+### 2.0.26 — 2026-12-27
+
+- Fix the Zen Editor writing area sitting under the page tabs after the character toolbar is closed
+
 ### 2.0.25 — 2026-12-27
 
 - Show the version and updated date on the web Zen Editor
