@@ -137,6 +137,10 @@ After `master` is pushed (or run **Deploy GitHub Pages (Zen Editor)** under Acti
 
 ## Changelog
 
+### 2.0.28 — 2026-12-27
+
+- Zen Editor: move Clear to the left of Copy in the top toolbar
+
 ### 2.0.27 — 2026-12-27
 
 - Make the web Zen Editor PWA available offline after the first visit

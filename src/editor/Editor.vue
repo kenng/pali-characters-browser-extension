@@ -97,6 +97,10 @@
             <carbon-keyboard class="text-xl" />
           </button>
         </div>
+        <button class="p-2 rounded-full transition-all text-gray-300 hover:text-red-400 shrink-0"
+          title="Clear everything" aria-label="Clear everything" @click="clearText">
+          <carbon-trash-can class="text-xl" />
+        </button>
         <button
           class="flex items-center gap-1.5 ml-1 px-3.5 md:px-6 py-2 bg-[#2D3436] text-white rounded-full hover:bg-black transition-all shadow-md active:scale-95 text-xs font-bold uppercase tracking-widest leading-none h-[40px] shrink-0"
           title="Copy page content" aria-label="Copy page content" @click="copyToClipboard">
@@ -137,10 +141,6 @@
             <carbon-add class="text-lg" />
           </button>
         </div>
-        <button class="shrink-0 p-2 rounded-full text-gray-300 hover:text-red-400 transition-colors"
-          title="Clear everything" aria-label="Clear everything" @click="clearText">
-          <carbon-trash-can class="text-xl" />
-        </button>
       </div>
     </div>
 
