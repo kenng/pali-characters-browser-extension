@@ -1,8 +1,7 @@
 <template>
   <div
     class="min-h-screen flex flex-col bg-[#FAF9F6] text-[#2D3436] font-sans transition-colors duration-500 overflow-x-clip"
-    :class="{ 'zen-char-rail-open': showCharToolbar, 'zen-pinned': isPinned }"
-    :style="{
+    :class="{ 'zen-char-rail-open': showCharToolbar, 'zen-pinned': isPinned }" :style="{
       '--zen-header-height': `${headerHeight}px`,
       '--zen-desktop-offset': `${desktopContentOffset}px`,
       '--zen-rail-top': `${railTop}px`,
@@ -119,7 +118,8 @@
     </nav>
 
     <!-- Page tabs -->
-    <div ref="tabsRef" class="zen-page-tabs relative md:fixed left-0 right-0 z-30 px-3 md:px-6 pt-1 pb-2 transition-all duration-500 pointer-events-none"
+    <div ref="tabsRef"
+      class="zen-page-tabs relative md:fixed left-0 right-0 z-30 px-3 md:px-6 pt-1 pb-2 transition-all duration-500 pointer-events-none"
       :class="[isScrolled ? 'bg-[#FAF9F6] border-b border-gray-100' : 'bg-[#FAF9F6]']"
       :style="{ paddingRight: rightInset ? `${rightInset + 12}px` : undefined }">
       <div class="flex items-center gap-2 w-full pointer-events-auto">
