@@ -1,6 +1,6 @@
 import { execSync } from 'child_process'
 import fs from 'fs-extra'
-import { envValue } from './cws-env'
+import { envValue, upsertDotEnv } from './cws-env'
 import { r, log } from './utils'
 
 const DEFAULT_EXTENSION_ID = 'higofjfhamkohgeohjdoblglbfdjejpk'
@@ -25,7 +25,8 @@ function requireConfig(config: ReturnType<typeof readConfig>) {
   if (!config.publisherId)
     missing.push('CWS_PUBLISHER_ID')
 
-  if (!config.accessToken) {
+  const canRefresh = Boolean(config.clientId && config.clientSecret && config.refreshToken)
+  if (!canRefresh && !config.accessToken) {
     if (!config.clientId)
       missing.push('CWS_CLIENT_ID')
     if (!config.clientSecret)
@@ -64,10 +65,7 @@ function apiError(action: string, res: Response, body: unknown) {
   return new Error(`${action} failed (${res.status}): ${JSON.stringify(body)}`)
 }
 
-async function getAccessToken(config: ReturnType<typeof readConfig>) {
-  if (config.accessToken)
-    return config.accessToken
-
+async function refreshAccessToken(config: ReturnType<typeof readConfig>) {
   const body = new URLSearchParams({
     client_id: config.clientId,
     client_secret: config.clientSecret,
@@ -83,7 +81,20 @@ async function getAccessToken(config: ReturnType<typeof readConfig>) {
   const json = await readJson(res) as { access_token?: string }
   if (!res.ok || !json.access_token)
     throw apiError('Token refresh', res, json)
+
+  upsertDotEnv({ CWS_ACCESS_TOKEN: json.access_token })
   return json.access_token
+}
+
+async function getAccessToken(config: ReturnType<typeof readConfig>) {
+  // Stored access tokens expire in about an hour; prefer a refresh when we can.
+  if (config.refreshToken && config.clientId && config.clientSecret)
+    return refreshAccessToken(config)
+
+  if (config.accessToken)
+    return config.accessToken
+
+  throw new Error('Missing CWS_ACCESS_TOKEN or CWS_REFRESH_TOKEN in .env or the environment')
 }
 
 function itemPath(config: ReturnType<typeof readConfig>) {
