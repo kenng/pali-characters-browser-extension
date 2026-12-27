@@ -137,6 +137,14 @@ After `master` is pushed (or run **Deploy GitHub Pages (Zen Editor)** under Acti
 
 ## Changelog
 
+### 2.0.31 — 2026-12-27
+
+- Zen Editor: align the character-rail close button with the letter column
+
+### 2.0.30 — 2026-12-27
+
+- Zen Editor: match the character rail background to the editor canvas
+
 ### 2.0.29 — 2026-12-27
 
 - Zen Editor: move the character toolbar to a right-side vertical rail, with the column-width control to its left

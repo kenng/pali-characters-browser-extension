@@ -250,11 +250,16 @@ async function layout(cdp) {
       const charButtons = rail ? [...rail.querySelectorAll('button')].filter(b => b.getAttribute('aria-label') !== 'Hide character toolbar') : [];
       const firstChar = charButtons[0] && charButtons[0].getBoundingClientRect();
       const secondChar = charButtons[1] && charButtons[1].getBoundingClientRect();
+      const taCenter = (rect.left + rect.right) / 2;
       return {
         inner: [innerWidth, innerHeight],
         pad: getComputedStyle(document.querySelector('main')).paddingTop,
         tabsBottom: tabs.bottom,
         taTop: rect.top,
+        taLeft: rect.left,
+        taRight: rect.right,
+        taCenter,
+        taCenterDelta: taCenter - innerWidth / 2,
         gap: rect.top - tabs.bottom,
         hit: hit && hit.tagName,
         tabHit: tabHit && tabHit.textContent.trim(),
@@ -263,6 +268,7 @@ async function layout(cdp) {
         overlayOpacity: overlay ? getComputedStyle(overlay).opacity : null,
         text: ta.value,
         railRight: railRect ? Math.round(innerWidth - railRect.right) : null,
+        railLeft: railRect && railRect.left,
         railWidth: railRect && railRect.width,
         railScrollable: rail ? getComputedStyle(rail.querySelector('.overflow-y-auto') || rail).overflowY : null,
         charsStacked: Boolean(firstChar && secondChar && secondChar.top >= firstChar.bottom - 1 && Math.abs(secondChar.left - firstChar.left) < 4),
@@ -320,6 +326,18 @@ async function runChecks(cdp, url) {
     assert(state.charsStacked, 'character buttons should form a vertical column')
     assert(state.widthLeftOfRail, 'width control should sit left of the character rail')
     assert(state.railScrollable === 'auto' || state.railScrollable === 'scroll', `rail overflowY ${state.railScrollable}`)
+    assert(Math.abs(state.taCenterDelta) <= 2, `writing area center is off by ${state.taCenterDelta}px with the character toolbar open`)
+    assert(state.taRight <= state.railLeft + 1, `writing area overlaps the character rail (${state.taRight} > ${state.railLeft})`)
+  })
+
+  await check('desktop writing area stays viewport-centered after closing the character toolbar', async () => {
+    await setViewport(cdp, 1280, 860, false)
+    await resetEditor(cdp, url, { toolbar: true })
+    await cdp.eval('document.querySelector(\'[aria-label="Hide character toolbar"]\').click()')
+    await sleep(400)
+    const state = await layout(cdp)
+    assert(!state.toolbar, 'character toolbar should be closed')
+    assert(Math.abs(state.taCenterDelta) <= 2, `writing area center is off by ${state.taCenterDelta}px after closing the character toolbar`)
   })
 
   await check('mobile writing area stays clickable after closing the character toolbar', async () => {

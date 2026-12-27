@@ -152,11 +152,11 @@
       </div>
     </div>
 
-    <div class="flex flex-1 relative">
+    <div class="flex flex-1 relative transition-[padding] duration-500 ease-in-out" :style="contentInsetStyle">
       <!-- Content Area -->
       <main
         class="zen-main flex-1 flex flex-col items-center pb-20 px-4 md:px-6 transition-all duration-500 ease-in-out w-full mx-auto"
-        :style="{ marginRight: rightInset ? `${rightInset}px` : undefined, ...(isPinned ? {} : { maxWidth: `${mainMaxWidth}px` }) }">
+        :style="mainStyle">
         <!-- Writing Column -->
         <div class="w-full flex-1 flex flex-col transition-[max-width] duration-300"
           :style="{ maxWidth: `${editorWidth}px` }">
@@ -200,16 +200,16 @@
 
     <!-- Character rail -->
     <aside v-if="showCharToolbar"
-      class="zen-char-rail fixed right-0 bottom-0 z-30 flex flex-col items-center bg-white/90 backdrop-blur-xl border-l border-white/50 shadow-[-8px_0_30px_rgba(228,155,15,0.06)]"
+      class="zen-char-rail fixed right-0 bottom-0 z-30 flex flex-col bg-[#FAF9F6] border-l border-gray-100"
       aria-label="Pāli characters">
-      <button
-        class="shrink-0 w-8 h-8 md:w-9 md:h-9 mt-2 mb-1 flex items-center justify-center text-gray-300 hover:text-[#E49B0F] hover:bg-[#E49B0F]/10 rounded-xl transition-all"
-        title="Hide character toolbar" aria-label="Hide character toolbar" @click="showCharToolbar = false">
-        <carbon-close class="text-lg" />
-      </button>
       <div class="flex-1 w-full overflow-y-auto custom-scrollbar px-1 pb-3">
+        <button
+          class="sticky top-0 z-10 mx-auto mt-2 mb-1 w-9 h-9 md:w-11 md:h-11 flex items-center justify-center bg-[#FAF9F6] text-gray-300 hover:text-[#E49B0F] hover:bg-[#E49B0F]/10 rounded-xl transition-all"
+          title="Hide character toolbar" aria-label="Hide character toolbar" @click="showCharToolbar = false">
+          <carbon-close class="text-lg" />
+        </button>
         <div v-for="(group, name) in charGroups" :key="name"
-          class="flex flex-col items-center gap-0.5 py-1.5 border-t border-gray-100 first:border-0">
+          class="flex flex-col items-center gap-0.5 py-1.5 border-t border-gray-100">
           <button v-for="char in group" :key="char"
             class="w-9 h-9 md:w-11 md:h-11 flex items-center justify-center hover:bg-[#E49B0F]/10 hover:text-[#E49B0F] rounded-xl transition-all text-lg md:text-xl font-medium active:scale-90"
             @mousedown.prevent @click="insertChar(char)">
@@ -313,7 +313,7 @@
 
     <footer
       class="mt-auto px-4 pb-24 pt-2 text-left md:text-center text-[10px] font-bold tracking-[0.15em] uppercase text-gray-400"
-      :style="{ paddingRight: rightInset ? `${rightInset + 16}px` : undefined }">
+      :style="footerInsetStyle">
       v{{ appVersion }} · Updated {{ appUpdated }}
     </footer>
   </div>
@@ -423,6 +423,7 @@ const mainMaxWidth = computed(() => Math.max(editorWidth.value + 48, 896))
 const desktopContentOffset = computed(() => headerHeight.value + tabsHeight.value)
 const railTop = computed(() => (isMdUp.value ? desktopContentOffset.value : headerBottom.value))
 const charRailWidth = computed(() => (isMdUp.value ? CHAR_RAIL_WIDTH_MD : CHAR_RAIL_WIDTH))
+const viewportWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 1280)
 const rightInset = computed(() => {
   let inset = 0
   if (showCharToolbar.value)
@@ -430,6 +431,40 @@ const rightInset = computed(() => {
   if (isPinned.value && isMdUp.value)
     inset += PINNED_HELPER_WIDTH
   return inset
+})
+/**
+ * Desktop + character rail only: inset both sides equally so the writing
+ * column stays on the viewport midline. Skip when that would shrink the
+ * column, or when the pinned helper already occupies the right side.
+ */
+const useSymmetricRailInset = computed(() =>
+  showCharToolbar.value
+  && isMdUp.value
+  && !isPinned.value
+  && viewportWidth.value - 2 * charRailWidth.value >= mainMaxWidth.value,
+)
+const contentInsetStyle = computed(() => {
+  if (!useSymmetricRailInset.value)
+    return undefined
+  const inset = `${charRailWidth.value}px`
+  return { paddingLeft: inset, paddingRight: inset }
+})
+const mainStyle = computed(() => {
+  const style: Record<string, string> = {}
+  if (!useSymmetricRailInset.value && rightInset.value)
+    style.marginRight = `${rightInset.value}px`
+  if (!isPinned.value)
+    style.maxWidth = `${mainMaxWidth.value}px`
+  return style
+})
+const footerInsetStyle = computed(() => {
+  if (useSymmetricRailInset.value) {
+    const pad = `${charRailWidth.value + 16}px`
+    return { paddingLeft: pad, paddingRight: pad }
+  }
+  if (rightInset.value)
+    return { paddingRight: `${rightInset.value + 16}px` }
+  return undefined
 })
 
 const text = computed({
@@ -697,6 +732,7 @@ function syncTabsHeight() {
 
 function syncViewportFlags() {
   isMdUp.value = window.innerWidth >= 768
+  viewportWidth.value = window.innerWidth
 }
 
 let headerObserver: ResizeObserver | undefined
