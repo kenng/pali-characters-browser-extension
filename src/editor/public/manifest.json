@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Pali (Pāḷi) Zen Editor",
-  "short_name": "Pali Zen",
-  "description": "Write Pali (Pāḷi) online in a distraction-free Zen Editor with diacritics and ITRANS.",
+  "name": "Pali Keyboard — Online Pali (Pāḷi) Zen Editor",
+  "short_name": "Pali Keyboard",
+  "description": "Online Pali keyboard (Pāḷi) and Zen Editor. Type diacritics with keyboard shortcuts or ITRANS.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "./",

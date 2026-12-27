@@ -137,6 +137,10 @@ After `master` is pushed (or run **Deploy GitHub Pages (Zen Editor)** under Acti
 
 ## Changelog
 
+### 2.0.24 — 2026-12-27
+
+- Use **Pali Keyboard** in the web Zen Editor title, description, and related SEO so searches for a Pali keyboard can find the page
+
 ### 2.0.23 — 2026-12-26
 
 - Fix ITRANS on phones: convert sequences from the typed text so Android and iOS on-screen keyboards still produce ā, ī, ū, and the other Pāli letters
