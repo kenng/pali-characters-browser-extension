@@ -303,6 +303,11 @@
         {{ toastMessage }}
       </div>
     </Transition>
+
+    <footer
+      class="mt-auto px-4 pb-24 pt-2 text-left md:text-center text-[10px] font-bold tracking-[0.15em] uppercase text-gray-400">
+      v{{ appVersion }} · Updated {{ appUpdated }}
+    </footer>
   </div>
 </template>
 
@@ -320,6 +325,9 @@ import { onKeyDown } from '~/logic/pali-keyboard'
 import { getKeyboardMappingStr } from '~/logic/pali-keyboard-help'
 import { armOsInsertSuppress, installOsInsertSuppress } from '~/logic/os-insert-suppress'
 import { getZenLocalStorage } from '~/logic/zen-storage'
+
+const appVersion = __APP_VERSION__
+const appUpdated = __APP_UPDATED__
 
 const DRAFT_STORAGE_KEY = 'zenEditorDraft'
 const PAGES_STORAGE_KEY = 'zenEditorPages'

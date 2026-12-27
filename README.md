@@ -137,6 +137,10 @@ After `master` is pushed (or run **Deploy GitHub Pages (Zen Editor)** under Acti
 
 ## Changelog
 
+### 2.0.25 — 2026-12-27
+
+- Show the version and updated date on the web Zen Editor
+
 ### 2.0.24 — 2026-12-27
 
 - Use **Pali Keyboard** in the web Zen Editor title, description, and related SEO so searches for a Pali keyboard can find the page

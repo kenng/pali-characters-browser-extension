@@ -8,6 +8,7 @@ import AutoImport from 'unplugin-auto-import/vite'
 import WindiCSS from 'vite-plugin-windicss'
 import windiConfig from './windi.config'
 import { r, port, isDev } from './scripts/utils'
+import pkg from './package.json'
 
 export const sharedConfig: UserConfig = {
   root: r('src'),
@@ -18,6 +19,8 @@ export const sharedConfig: UserConfig = {
   },
   define: {
     __DEV__: isDev,
+    __APP_VERSION__: JSON.stringify(pkg.version),
+    __APP_UPDATED__: JSON.stringify(pkg.updated),
   },
   plugins: [
     Vue(),
