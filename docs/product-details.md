@@ -64,6 +64,12 @@ SOURCE & LICENSE
 
 CHANGELOG
 
+2.0.18–2.0.35 — 2026-12-27
+• ITRANS is more reliable on phone keyboards and some input methods — typing aa still becomes ā
+• Shortcut guide lists ITRANS right after Quick Insert
+• Zen Editor: Pāli letters sit in a rail on the right; tap a letter in Quick Insert to insert it
+• Zen Editor: the writing area stays visible after you close the character toolbar
+
 2.0.14–2.0.17 — 2026-12-25
 • Fix ITRANS treating a single i as ii, so typing hi no longer becomes ī
 • Fix ITRANS in nested editors such as Notion: completing .t no longer selects or clears the line
