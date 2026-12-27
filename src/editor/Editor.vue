@@ -1,6 +1,14 @@
 <template>
   <div
-    class="min-h-screen flex flex-col bg-[#FAF9F6] text-[#2D3436] font-sans transition-colors duration-500 overflow-x-clip">
+    class="min-h-screen flex flex-col bg-[#FAF9F6] text-[#2D3436] font-sans transition-colors duration-500 overflow-x-clip"
+    :class="{ 'zen-char-rail-open': showCharToolbar, 'zen-pinned': isPinned }"
+    :style="{
+      '--zen-header-height': `${headerHeight}px`,
+      '--zen-desktop-offset': `${desktopContentOffset}px`,
+      '--zen-rail-top': `${railTop}px`,
+      '--zen-char-rail': showCharToolbar ? `${charRailWidth}px` : '0px',
+      '--zen-right-inset': `${rightInset}px`,
+    }">
     <!-- Mobile brand scrolls away; only the toolbar stays sticky -->
     <div class="md:hidden px-3 pt-3 pb-1 flex items-center gap-3">
       <div
@@ -112,8 +120,8 @@
 
     <!-- Page tabs -->
     <div ref="tabsRef" class="zen-page-tabs relative md:fixed left-0 right-0 z-30 px-3 md:px-6 pt-1 pb-2 transition-all duration-500 pointer-events-none"
-      :class="[isScrolled ? 'bg-[#FAF9F6] border-b border-gray-100' : 'bg-[#FAF9F6]', isPinned ? 'md:pr-[332px]' : '']"
-      :style="{ '--zen-header-height': `${headerHeight}px` }">
+      :class="[isScrolled ? 'bg-[#FAF9F6] border-b border-gray-100' : 'bg-[#FAF9F6]']"
+      :style="{ paddingRight: rightInset ? `${rightInset + 12}px` : undefined }">
       <div class="flex items-center gap-2 w-full pointer-events-auto">
         <div class="flex items-center gap-1 overflow-x-auto custom-scrollbar flex-1 min-w-0">
           <div v-for="page in pages" :key="page.id" class="group relative flex items-center shrink-0">
@@ -148,29 +156,7 @@
       <!-- Content Area -->
       <main
         class="zen-main flex-1 flex flex-col items-center pb-20 px-4 md:px-6 transition-all duration-500 ease-in-out w-full mx-auto"
-        :class="[isPinned ? 'md:mr-[320px]' : '']"
-        :style="{ '--zen-desktop-offset': `${desktopContentOffset}px`, ...(isPinned ? {} : { maxWidth: `${mainMaxWidth}px` }) }">
-        <!-- Premium Character Toolbar -->
-        <div v-if="showCharToolbar" class="w-full flex justify-center mb-12 animate-fade-in transition-all duration-700"
-          :class="[isScrolled ? 'opacity-40 hover:opacity-100' : 'opacity-100']">
-          <div
-            class="bg-white/90 backdrop-blur-xl p-2 rounded-[28px] shadow-[0_10px_40px_rgba(228,155,15,0.08)] border border-white/50 flex flex-wrap gap-1 items-center justify-center px-4 py-2">
-            <div v-for="(group, name) in charGroups" :key="name"
-              class="flex gap-0.5 items-center px-2 py-1 border-r border-gray-100 last:border-0">
-              <button v-for="char in group" :key="char"
-                class="w-8 h-8 md:w-11 md:h-11 flex items-center justify-center hover:bg-[#E49B0F]/10 hover:text-[#E49B0F] rounded-xl transition-all text-lg md:text-xl font-medium active:scale-90"
-                @mousedown.prevent @click="insertChar(char)">
-                {{ char }}
-              </button>
-            </div>
-            <button
-              class="w-8 h-8 md:w-11 md:h-11 flex items-center justify-center text-gray-300 hover:text-[#E49B0F] hover:bg-[#E49B0F]/10 rounded-xl transition-all"
-              title="Hide character toolbar" aria-label="Hide character toolbar" @click="showCharToolbar = false">
-              <carbon-close class="text-lg" />
-            </button>
-          </div>
-        </div>
-
+        :style="{ marginRight: rightInset ? `${rightInset}px` : undefined, ...(isPinned ? {} : { maxWidth: `${mainMaxWidth}px` }) }">
         <!-- Writing Column -->
         <div class="w-full flex-1 flex flex-col transition-[max-width] duration-300"
           :style="{ maxWidth: `${editorWidth}px` }">
@@ -183,8 +169,8 @@
 
       <!-- Pinned Sidebar -->
       <aside v-if="isPinned"
-        class="hidden md:flex fixed right-0 top-0 bottom-0 w-[320px] bg-white border-l border-gray-100 shadow-2xl z-20 flex-col px-8 overflow-y-auto custom-scrollbar animate-slide-left"
-        :style="{ paddingTop: `${desktopContentOffset}px` }">
+        class="hidden md:flex fixed top-0 bottom-0 w-[320px] bg-white border-l border-gray-100 shadow-2xl z-20 flex-col px-8 overflow-y-auto custom-scrollbar animate-slide-left"
+        :style="{ paddingTop: `${desktopContentOffset}px`, right: showCharToolbar ? `${charRailWidth}px` : '0px' }">
         <div class="flex justify-between items-center mb-8">
           <div>
             <h2 class="text-lg font-bold tracking-tight">
@@ -212,10 +198,31 @@
       </aside>
     </div>
 
+    <!-- Character rail -->
+    <aside v-if="showCharToolbar"
+      class="zen-char-rail fixed right-0 bottom-0 z-30 flex flex-col items-center bg-white/90 backdrop-blur-xl border-l border-white/50 shadow-[-8px_0_30px_rgba(228,155,15,0.06)]"
+      aria-label="Pāli characters">
+      <button
+        class="shrink-0 w-8 h-8 md:w-9 md:h-9 mt-2 mb-1 flex items-center justify-center text-gray-300 hover:text-[#E49B0F] hover:bg-[#E49B0F]/10 rounded-xl transition-all"
+        title="Hide character toolbar" aria-label="Hide character toolbar" @click="showCharToolbar = false">
+        <carbon-close class="text-lg" />
+      </button>
+      <div class="flex-1 w-full overflow-y-auto custom-scrollbar px-1 pb-3">
+        <div v-for="(group, name) in charGroups" :key="name"
+          class="flex flex-col items-center gap-0.5 py-1.5 border-t border-gray-100 first:border-0">
+          <button v-for="char in group" :key="char"
+            class="w-9 h-9 md:w-11 md:h-11 flex items-center justify-center hover:bg-[#E49B0F]/10 hover:text-[#E49B0F] rounded-xl transition-all text-lg md:text-xl font-medium active:scale-90"
+            @mousedown.prevent @click="insertChar(char)">
+            {{ char }}
+          </button>
+        </div>
+      </div>
+    </aside>
+
     <!-- Width control -->
     <div
-      class="fixed bottom-5 right-5 z-40 flex items-center gap-1 px-2 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-gray-100 shadow-lg shadow-black/5"
-      :class="[isPinned ? 'md:right-[340px]' : '']" title="Editor column width">
+      class="fixed bottom-5 z-40 flex items-center gap-1 px-2 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-gray-100 shadow-lg shadow-black/5"
+      :style="{ right: `${rightInset + 20}px` }" title="Editor column width">
       <button
         class="w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-[#E49B0F] transition-all disabled:opacity-30 disabled:pointer-events-none"
         :disabled="editorWidth <= EDITOR_WIDTH_MIN" aria-label="Decrease editor width"
@@ -305,7 +312,8 @@
     </Transition>
 
     <footer
-      class="mt-auto px-4 pb-24 pt-2 text-left md:text-center text-[10px] font-bold tracking-[0.15em] uppercase text-gray-400">
+      class="mt-auto px-4 pb-24 pt-2 text-left md:text-center text-[10px] font-bold tracking-[0.15em] uppercase text-gray-400"
+      :style="{ paddingRight: rightInset ? `${rightInset + 16}px` : undefined }">
       v{{ appVersion }} · Updated {{ appUpdated }}
     </footer>
   </div>
@@ -342,6 +350,9 @@ const EDITOR_WIDTH_DEFAULT = 672
 const EDITOR_WIDTH_MIN = 320
 const EDITOR_WIDTH_MAX = 1400
 const EDITOR_WIDTH_STEP = 1
+const CHAR_RAIL_WIDTH = 56
+const CHAR_RAIL_WIDTH_MD = 64
+const PINNED_HELPER_WIDTH = 320
 
 interface ZenPage {
   id: string
@@ -385,6 +396,8 @@ const textareaRef = ref<HTMLTextAreaElement | null>(null)
 const headerRef = ref<HTMLElement | null>(null)
 const tabsRef = ref<HTMLElement | null>(null)
 const headerHeight = ref(typeof window !== 'undefined' && window.innerWidth < 1024 ? 126 : 80)
+const headerBottom = ref(typeof window !== 'undefined' && window.innerWidth < 1024 ? 126 : 80)
+const isMdUp = ref(typeof window !== 'undefined' && window.innerWidth >= 768)
 /** Desktop page-tab strip height. Measured so closing the character toolbar cannot tuck the editor under the tabs. */
 const tabsHeight = ref(58)
 const showHelp = ref(false)
@@ -408,6 +421,16 @@ const activePage = computed(() =>
 
 const mainMaxWidth = computed(() => Math.max(editorWidth.value + 48, 896))
 const desktopContentOffset = computed(() => headerHeight.value + tabsHeight.value)
+const railTop = computed(() => (isMdUp.value ? desktopContentOffset.value : headerBottom.value))
+const charRailWidth = computed(() => (isMdUp.value ? CHAR_RAIL_WIDTH_MD : CHAR_RAIL_WIDTH))
+const rightInset = computed(() => {
+  let inset = 0
+  if (showCharToolbar.value)
+    inset += charRailWidth.value
+  if (isPinned.value && isMdUp.value)
+    inset += PINNED_HELPER_WIDTH
+  return inset
+})
 
 const text = computed({
   get: () => activePage.value?.content ?? '',
@@ -655,18 +678,25 @@ const charGroups = {
 
 function handleScroll() {
   isScrolled.value = window.scrollY > 20
+  syncHeaderHeight()
 }
 
 function syncHeaderHeight() {
-  const height = headerRef.value?.offsetHeight
-  if (height)
-    headerHeight.value = height
+  const el = headerRef.value
+  if (!el)
+    return
+  headerHeight.value = el.offsetHeight
+  headerBottom.value = Math.max(0, el.getBoundingClientRect().bottom)
 }
 
 function syncTabsHeight() {
   const height = tabsRef.value?.offsetHeight
   if (height)
     tabsHeight.value = height
+}
+
+function syncViewportFlags() {
+  isMdUp.value = window.innerWidth >= 768
 }
 
 let headerObserver: ResizeObserver | undefined
@@ -882,11 +912,13 @@ onMounted(async () => {
     syncTextareaHeight()
     syncHeaderHeight()
     syncTabsHeight()
+    syncViewportFlags()
   })
   window.addEventListener('scroll', handleScroll)
   window.addEventListener('resize', syncTextareaHeight)
   window.addEventListener('resize', syncHeaderHeight)
   window.addEventListener('resize', syncTabsHeight)
+  window.addEventListener('resize', syncViewportFlags)
   if (typeof ResizeObserver !== 'undefined') {
     if (headerRef.value) {
       headerObserver = new ResizeObserver(syncHeaderHeight)
@@ -904,6 +936,7 @@ onUnmounted(() => {
   window.removeEventListener('resize', syncTextareaHeight)
   window.removeEventListener('resize', syncHeaderHeight)
   window.removeEventListener('resize', syncTabsHeight)
+  window.removeEventListener('resize', syncViewportFlags)
   headerObserver?.disconnect()
   tabsObserver?.disconnect()
   if (draftReady.value && saveDraftEnabled.value) {
@@ -926,6 +959,11 @@ body {
 
 .zen-main {
   padding-top: 16px;
+}
+
+.zen-char-rail {
+  top: var(--zen-rail-top);
+  width: var(--zen-char-rail);
 }
 
 @media (min-width: 768px) {

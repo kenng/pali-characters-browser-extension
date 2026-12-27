@@ -243,6 +243,13 @@ async function layout(cdp) {
         pageBtn.getBoundingClientRect().top + 8,
       );
       const overlay = document.querySelector('.fixed.inset-0.z-50');
+      const rail = document.querySelector('[aria-label="Pāli characters"]');
+      const widthCtrl = document.querySelector('[title="Editor column width"]');
+      const railRect = rail && rail.getBoundingClientRect();
+      const widthRect = widthCtrl && widthCtrl.getBoundingClientRect();
+      const charButtons = rail ? [...rail.querySelectorAll('button')].filter(b => b.getAttribute('aria-label') !== 'Hide character toolbar') : [];
+      const firstChar = charButtons[0] && charButtons[0].getBoundingClientRect();
+      const secondChar = charButtons[1] && charButtons[1].getBoundingClientRect();
       return {
         inner: [innerWidth, innerHeight],
         pad: getComputedStyle(document.querySelector('main')).paddingTop,
@@ -255,6 +262,11 @@ async function layout(cdp) {
         overlay: Boolean(overlay),
         overlayOpacity: overlay ? getComputedStyle(overlay).opacity : null,
         text: ta.value,
+        railRight: railRect ? Math.round(innerWidth - railRect.right) : null,
+        railWidth: railRect && railRect.width,
+        railScrollable: rail ? getComputedStyle(rail.querySelector('.overflow-y-auto') || rail).overflowY : null,
+        charsStacked: Boolean(firstChar && secondChar && secondChar.top >= firstChar.bottom - 1 && Math.abs(secondChar.left - firstChar.left) < 4),
+        widthLeftOfRail: Boolean(widthRect && railRect && widthRect.right <= railRect.left + 1),
       };
     })()
   `)
@@ -304,6 +316,10 @@ async function runChecks(cdp, url) {
     const state = await layout(cdp)
     assert(state.toolbar, 'character toolbar should be open')
     assert(state.hit === 'TEXTAREA', `first line hit ${state.hit}, expected TEXTAREA`)
+    assert(state.railRight === 0, `character rail right inset ${state.railRight}, expected 0`)
+    assert(state.charsStacked, 'character buttons should form a vertical column')
+    assert(state.widthLeftOfRail, 'width control should sit left of the character rail')
+    assert(state.railScrollable === 'auto' || state.railScrollable === 'scroll', `rail overflowY ${state.railScrollable}`)
   })
 
   await check('mobile writing area stays clickable after closing the character toolbar', async () => {
@@ -380,6 +396,41 @@ async function runChecks(cdp, url) {
     assert(state.pinned, 'pinned helper did not open')
     assert(state.asidePad === state.mainPad, `sidebar pad ${state.asidePad} != main pad ${state.mainPad}`)
     await cdp.eval('document.querySelector(\'[title="Pin Helper to Sidebar"]\').click()')
+  })
+
+  await check('clicking a rail character inserts it into the writing area', async () => {
+    await setViewport(cdp, 1280, 860, false)
+    await resetEditor(cdp, url, { toolbar: true })
+    await cdp.eval(`
+      (() => {
+        const rail = document.querySelector('[aria-label="Pāli characters"]');
+        const btn = [...rail.querySelectorAll('button')].find(b => b.textContent.trim() === 'ā');
+        btn.click();
+      })()
+    `)
+    await sleep(100)
+    const value = await cdp.eval('document.querySelector("textarea").value')
+    assert(value.includes('ā'), `expected inserted ā, got ${JSON.stringify(value)}`)
+  })
+
+  await check('mobile character rail stays a right-side vertical column', async () => {
+    await setViewport(cdp, 390, 800, true)
+    await resetEditor(cdp, url, { toolbar: true })
+    const state = await layout(cdp)
+    assert(state.toolbar, 'character toolbar should be open')
+    assert(state.railRight === 0, `mobile rail right inset ${state.railRight}, expected 0`)
+    assert(state.charsStacked, 'mobile character buttons should form a vertical column')
+    assert(state.widthLeftOfRail, 'mobile width control should sit left of the character rail')
+    assert(state.hit === 'TEXTAREA', `first line hit ${state.hit}, expected TEXTAREA`)
+    const hideHit = await cdp.eval(`
+      (() => {
+        const hide = document.querySelector('[aria-label="Hide character toolbar"]');
+        const r = hide.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return hit && (hit.closest('[aria-label="Hide character toolbar"]') ? 'hide' : (hit.getAttribute('aria-label') || hit.tagName));
+      })()
+    `)
+    assert(hideHit === 'hide', `mobile hide button hit ${hideHit}, expected hide`)
   })
 
   return results
